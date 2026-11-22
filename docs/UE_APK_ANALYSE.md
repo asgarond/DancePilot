@@ -166,6 +166,41 @@ Consequence for DancePilot: reading PartyUp state is feasible (get broadcast mod
 requires SPP plus BLE access to several speakers at once. That is a large risk, so DancePilot should first only **read** and
 otherwise rely on the official UE app for grouping (system audio goes to the broadcaster, the group does the rest).
 
+### 2.9 Observed on hardware: HCI snoop of the UE app, 2026-11-22 (evidence: `tested on hardware`, passive capture)
+
+Setup: Galaxy A53 (Android 16) with the official UE BOOM app 7.22; Bluetooth HCI snoop log on; speakers Epic Boom, Ever Boom,
+Boom 3, Boom 4. We only read the capture (17,512 packets); nothing was sent by us. Raw data stays in `analysis/_work/` (not in git).
+
+Findings:
+1. **PartyUp is configured purely over BLE.** The app connects to each speaker over BLE for a few seconds to a few tens of
+   seconds, writes one command, and drops the link (local disconnect, reason 0x16). It reconnects about every 30 s.
+   No RFCOMM/SPP traffic appeared in the capture (it could not be seen for Epic Boom or Boom 3/4). The Centurion++ service
+   (`7FD36E38-...`) did **not** appear in the discovered characteristics of the two speakers whose discovery was captured
+   (Epic Boom, Boom 3), so the BLE part of these speakers is the legacy GATT set.
+2. **All four speakers expose the legacy join characteristic at the same handle** (value handle 0x0020, UUID
+   `69C0F621-1354-4CF8-98A6-328B8FAA1897`; discovery captured for Epic Boom and Boom 3, writes accepted at the same handle on
+   Ever Boom and Boom 4). Epic Boom and Ever Boom therefore **do** support the join write, which answers the open question in 2.8.
+3. **Join command confirmed on the wire:** a WriteRequest to that characteristic with 8 bytes `[broadcaster MAC (6)][0x01 join][0x02]`.
+   The last byte was 0x02 in every observed join, in all attempts. Whether it means "right/PartyUp" or something else is
+   still open (the app's `GroupingBroadcastAudioMode` code, only one value observed).
+4. **The receivers are told who the broadcaster is.** Each non-master speaker got the join write with the master's MAC.
+   Attempt 1 had Epic Boom as master (Boom 4, Ever Boom, Boom 3 joined it) and did not produce a working group
+   (user report); attempt 2 had Ever Boom as master (Epic Boom, Boom 4, Boom 3 joined it) and worked. The master is the speaker
+   that has the classic Bluetooth (A2DP) link to the phone. Differences between the two attempts are not analysed yet.
+5. **Forcing the classic Bluetooth connection** uses the legacy power characteristic (`C6D6DC0D-07F5-47EF-9B59-630622B01FD3`,
+   handle 0x0003): write `[phone Bluetooth MAC (6)][0x01 connect or 0x04 connect forced]`. Observed twice: after the write
+   with 0x04 the speaker opened the classic connection to the phone within about 5 s (Epic Boom 15:04:33 then 15:04:38,
+   Ever Boom 15:09:30 then 15:09:35). This is how the app gets a speaker to connect for audio, and is the most relevant
+   finding for DancePilot's speaker selection.
+6. Discovered characteristics (same on Epic Boom and Boom 3): power `C6D6DC0D-...` (write), `16E009BB-...` (read/notify),
+   alarm `16E005BB-...`, colour `54F7F292-...` (read), join `69C0F621-...`, and further vendor characteristics
+   `4356A21C-...`, `03ED06EF-...`, `765C2F02-...`, `015C9EE9-...`, `8DA149B6-5D82-11E5-885D-FEFF819CDC9F`,
+   `FD6C01C5-...`, `B8387326-...`, `5E72CCF6-...` (purpose not yet analysed).
+7. The A2DP/AVRCP audio path to the master is plain Bluetooth, as expected.
+
+Open: meaning of the last join byte, how the master is told to accept receivers (no write to the master was seen, so the
+group seems to form from the receiver side), the notify characteristics for group status, and why attempt 1 failed.
+
 ## 3. Feature matrix (so far)
 
 | Function | Evidence | Remark |
