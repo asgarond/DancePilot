@@ -201,6 +201,42 @@ Findings:
 Open: meaning of the last join byte, how the master is told to accept receivers (no write to the master was seen, so the
 group seems to form from the receiver side), the notify characteristics for group status, and why attempt 1 failed.
 
+### 2.10 Observed on hardware: second capture, Ever Boom as master (HCI snoop, 2026-11-22 15:22 to 15:26)
+
+Sequence done by the user in the official UE app: Ever Boom as master, then Epic Boom, Boom 3, Boom 4 joined; volume up and
+down; Boom 4 removed from the group. **Not exercised:** Stereo/Double Up change and dissolving the whole group. The user states that
+Stereo mode is not possible with more than two connected speakers (only Double Up), which explains why it was not offered. The capture also contains unrelated traffic of another paired device (a smartwatch); that is ignored,
+not analysed, and the raw log stays local.
+
+Findings (evidence: `tested on hardware`, passive capture):
+1. **Centurion++ runs over classic Bluetooth SPP (RFCOMM channel 2) on the Ever Boom.** Frame: `13 A0 <len LE16> <featureIndex>
+   <function<<4 | swId> <data...> <crc8 as last byte of len>`. A reply carries the same feature index, function and swId. Long replies
+   span several RFCOMM packets (the feature list is 317 bytes), so a stream parser is needed. The first two frames of a session
+   carry one unexplained extra byte. The first thing sent after the channel opens is `02 00`.
+2. **Feature discovery works as in the app code.** `FeatureSet.GET_FEATURE_COUNT` (reply 0x12 = 18) then `GET_FEATURE_ID` with start index 0
+   returns the list as `[count][id16 big endian, type, version] x count`; list position = feature index on that device.
+   Ever Boom, indices: 0 Root v2, 1 FeatureSet v1, 2 BatterySOC v3, 4 DeviceInfo v2, 5 DeviceName v2, 6 AutoSleep v2, 7 VolumeSet v3,
+   8 Earcons v3, 9 EQSet v3, 10 StrettoUpgrade v1, 11 XUpBroadcaster v1, 12 XUpReceiver v1, 13 Alarm v1, 14 VoiceAssistant;
+   entries 3 and 15 to 17 did not decode cleanly (unknown). Indices must be discovered per speaker.
+3. **Volume:** `VolumeSet.SET_VOLUME_LEVEL` (function 1) with one byte; the reply is empty. Values 0x07 to 0x18 (7 to 24) were sent,
+   about 10 steps per second. `GET_VOLUME_LEVEL` replied `0B 00` (level 11, plus a second byte 0). The maximum is not yet seen.
+4. **Broadcast mode:** `XUpBroadcaster.GetBroadcastMode` replied `03 00`: state 3 (scanning and broadcasting), audio option 0
+   (Double Up). `GetStereoBalance` replied `00`. The app polls both regularly.
+5. **The master was never sent a command to accept the receivers.** No `SetBroadcastMode`, `AddReceiverToBroadcast` or similar
+   appeared. The group formed only through the BLE join writes to the receivers (2.9), and the master was already in state 3.
+6. **Group status event** (XUpBroadcaster function 0, about once per second, swId 0): `[count][count x (MAC 6 bytes + 4 flag bytes)]`.
+   It lists the receiver-capable speakers that the master currently sees (the list flaps because it is a BLE scan result). In the flag
+   bytes: byte 0 is `0x58` when not joined and `0x5A` when joined (bit 0x02); byte 1 gains bit 0x08 when joined. After the
+   leave write, Boom 4's byte 1 changed (`0x68` to `0x61`, later `0x60`/`0x70`) and byte 0 went back to `0x58`. Bytes 2 and 3 were
+   constant per speaker (Epic Boom and Boom 4: `04 xx`, Boom 3: `01 10`), meaning unknown (maybe protocol type and an id).
+7. **Leave is confirmed:** write to the receiver's join characteristic `[00 x6][00][00]` (observed on Boom 4 at 15:24:39).
+8. **Joining and forcing the audio link** were observed again exactly as in 2.9 (join writes to Epic Boom, Boom 3 and Boom 4
+   in this order, about 5 s apart; the master Ever Boom got its classic connection after the force-connect write).
+9. Battery: `BatterySOC.GET_BATTERY_STATUS` replied `57 50 00` (real 87 %, user 80 %, not charging).
+
+Consequence: with only SPP (master) and BLE (join/leave on receivers), DancePilot could read volume, battery and group state of
+the master and add or remove receivers. Writing volume looks safe (single byte, one value per request) but must be rate-limited.
+
 ## 3. Feature matrix (so far)
 
 | Function | Evidence | Remark |
