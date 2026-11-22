@@ -1,0 +1,14 @@
+# Third-party material (stays out of git)
+*.apk
+*.apks
+*.xapk
+*.aab
+
+# Android / Gradle
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+*.jks
+*.keystore
