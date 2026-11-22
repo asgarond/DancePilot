@@ -131,6 +131,41 @@ PartyUp therefore runs over the XUp broadcaster/receiver features plus BLE adver
 (`grouping/xup/*`, `XupReceiverBLEController`), and a separate WASP grouping path (`grouping/xup/wasp/*`) and an APOLLO path exist.
 The payloads of these commands (add receiver, broadcast mode) are **not decoded yet**.
 
+### 2.8 PartyUp / XUp payloads (confirmed from APK: `cpp/device/CPPDevice`, `xup/*`, `grouping/xup/*`, `legacy/ble/LegacyBLEDevice`)
+
+Roles: one speaker is the **broadcaster** (master), the others are **receivers**. In this app version `groupingType()` always
+returns XUP, so the WASP and APOLLO controllers are not reached through that function (open: whether newer speakers use them).
+All values below are bytes in the payload; MAC addresses are 6 bytes in normal textual order (`10:94:...` is sent as 0x10 0x94 ...).
+
+| Action | Feature / function | Payload |
+|---|---|---|
+| Set broadcast mode | iXUpBroadcaster (516) `SetBroadcastMode` (0) | `[state][audioOption]` |
+| Read broadcast mode | `GetBroadcastMode` (1) | reply `[state][audioOption]` |
+| Add receiver | `AddReceiverToBroadcast` (2) | `[MAC 6 bytes][receiverAudioMode]`; completion comes as event `AddReceiverResult`, the app waits up to 30 s |
+| Remove receiver | `RemoveReceiverFromBroadcast` (3) | `[MAC 6 bytes]` (presumed, same helper as add; verify) |
+| Receiver attributes | `GetVariable/FixedReceiverAttributes` (4/5) | `[MAC 6 bytes]`, results as events |
+| Stereo balance | `SetStereoBalance` (7) / `GetStereoBalance` (6) | 1 signed byte |
+| Sticky flag | `SetStickyXUPFlag` (8) / `GetStickyXUPFlag` (9) | 1 byte bool |
+| Receiver status | event `ReceiverStatusNotification` (0) | `[state][3 more bytes][string, SSID-like name]` |
+| Receiver accepts any request | iXUpReceiver (517) `SET_RECEIVER_PROMISCUOUS_MODE` (1) | 1 byte bool |
+| Block Party on/off | iBlockParty (520) `SET_STATE` (1) / `GET_STATE` (0) | 1 byte bool |
+| Receiver join (BLE, legacy GATT characteristic `69C0F621-1354-4CF8-98A6-328B8FAA1897`) | write on the **receiver** | `[broadcaster MAC 6][0x01 join][audio mode byte]`; leave = `[00 x6][0x00][0x00]` |
+
+Codes:
+- `broadcastState`: 0 disable, 1 scanning only, 2 broadcasting only, 3 scanning and broadcasting.
+- `audioOption` (broadcaster): 0 Double Up (both speakers play the same), 80 stereo left, 96 stereo right, 112 stereo centre,
+  144 / 160 / 176 reverse stereo right / left / centre.
+- `receiverAudioMode`: 1 left, 2 right, 3 center (0 unknown).
+- `receiverState`: 0 disconnected, 1 connected, 2 playing audio, 3 pause, 4 stop.
+- For CPP speakers the default `joinToBroadcast` in `Device` returns "not supported over <type>", so the receiver join has to run
+  over the legacy BLE characteristic. Whether Epic Boom (Puccini) and Ever Boom (Chopin) expose that characteristic is **unverified**.
+- The broadcaster reaches the receivers over classic Bluetooth/SPP (the grouping factory only builds a controller for a device
+  with an SPP connection), which is a second transport next to BLE.
+
+Consequence for DancePilot: reading PartyUp state is feasible (get broadcast mode, receiver status), and configuring PartyUp
+requires SPP plus BLE access to several speakers at once. That is a large risk, so DancePilot should first only **read** and
+otherwise rely on the official UE app for grouping (system audio goes to the broadcaster, the group does the rest).
+
 ## 3. Feature matrix (so far)
 
 | Function | Evidence | Remark |
