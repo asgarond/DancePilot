@@ -83,9 +83,53 @@ Not found in this APK so far: EVERBOOM, EPICBOOM, HYPERBOOM (they may need a new
 
 Notes: (a) the meaning of the third flag in the provider tables is not yet verified (jadx shows `false` for most entries), so
 treat the lists as "named features", not as proof of support; (b) Epic Boom and Ever Boom list no PartyUp/Double Up
-feature, so classic PartyUp between all four speakers is **suspected not supported**; (c) three grouping types exist in the
+feature, but the user reports (2026-11-22) that all four speakers have been run together in PartyUp, so they work together
+(evidence: observed by the user, not yet by us; the grouping path in the app is still to be found); (c) three grouping types exist in the
 app (`GroupingType`: XUP, WASP, APOLLO) and which speaker uses which is still open; (d) the phone already knows BOOM 4,
 EPICBOOM and EVERBOOM in its Bluetooth history (read-only check, 2026-11-22).
+
+### 2.7 Wire protocol details (confirmed from APK: `cpp/device/CPPMessage`, `cpp/conductor/CPPConductor`, `cpp/utils/*`)
+
+- **Request frame** (written to the write characteristic): `[featureIndex][function<<4 | swId][payload...]`.
+- **Response/event frame** (notification): same layout. A reply matches on feature index, function and swId. **swId 0 = unsolicited
+  event**, requests use a counter from 1 to 15 that wraps. Command timeout in the app: 5 s.
+- **Error frame:** `[0xFF][featureIndex][function<<4 | swId][...]`. Keep-alive/NOP frame: `00 00 00`.
+- **Multi-byte values are big endian** (MSB first, `DataPacker.add(short)`).
+- **Feature discovery:** the root feature has index 0. `Root.GET_FEATURE` (function 0) takes the 16-bit feature id and returns
+  three unsigned bytes: index, type, version. Ask for iFeatureSet (id 1) first, then `FeatureSet.GET_FEATURE_COUNT` (function 0,
+  returns one byte) and `FeatureSet.GET_FEATURE_ID` (function 1, takes one byte). Feature indices differ between speakers, so
+  never hard-code them.
+- **Authorization:** notification on the authorize characteristic; status 0 = authorized, 1 = timed out. Power flags `0x42`/`0xFF`/`0xAA` see 2.2.
+  Whether a bond/pairing is required before the authorize step is still open (to test on hardware).
+
+Feature ids (16-bit) and functions (id in brackets, second number in the source is the minimum feature version):
+
+| Feature | ID | Functions |
+|---|---|---|
+| iDeviceInfo | 256 | GET_HARDWARE_INFO(0), GET_FIRMWARE_VERSION(1), GET_SERIAL_NUMBER(2) |
+| iDeviceName | 257 | GET_NAME(0), SET_NAME(1), GET_DEFAULT_NAME(2), GET_NAME_MAX_LENGTH(3); event NameChanged |
+| iBatterySOC | 260 | GET_BATTERY_STATUS(0) → 3 bytes: real SOC, user SOC, charging state (0 none, 1 slow, 2 fast, 3 full, 4 error); event STATUS_CHANGE |
+| iRemotePowerSet | 262 | GET_BLE_REMOTE_ON(0), SET_BLE_REMOTE_ON(1, 1 byte bool), SHUTDOWN(2) |
+| iPowerState | 263 | GET_POWER_STATE(0); event POWER_STATE_CHANGE |
+| iAutoSleep | 264 | GET_SLEEP_TIMER(0), SET_SLEEP_TIMER(1) |
+| iEarcons | 265 | SET_LANGUAGE(0), ... |
+| iVolumeSet | 512 | GET_VOLUME_LEVEL(0) → 1 byte, SET_VOLUME_LEVEL(1, 1 byte); event VOLUME_LEVEL_CHANGE |
+| iEQSet | 513 | GET_EQ(0), SET_EQ(1), GET_EQ_MODES(2) |
+| iXUpBroadcaster | 516 | SetBroadcastMode(0), GetBroadcastMode(1), AddReceiverToBroadcast(2), RemoveReceiverFromBroadcast(3), Get Variable/FixedReceiverAttributes(4/5), Get/SetStereoBalance(6/7), Get/SetStickyXUPFlag(8/9), SetSpeakerIdentificationSignal(10), SendDataOverBroadcast(11), ResetVolume(12) |
+| iXUpReceiver | 517 | GET/SET_RECEIVER_PROMISCUOUS_MODE(0/1) |
+| iAlarm | 518 | alarm functions 0 to 10 |
+| iAVRCPcontrols | 519 | SEND_COMMAND(0), REQUEST_METADATA(1), GET_PLAYBACK_STATE(2) |
+| iBlockParty | 520 | GET_STATE(0), SET_STATE(1), GET_GUEST_LIST(2), DISCONNECT_GUEST(3), GET_DEVICE_NAME(4) |
+| iSourceControl | 521 | GetAvailableSources(0), GetActiveSource(1), SetActiveSource(2), GetCurrentSource(3) |
+| iMagicButton | 522 | SetLEDState(0) |
+| iSmartEQ | 523 | GET/SET_SMART_EQ_STATE |
+| iVoiceAssistant, iAVS, iFarField | 768, 769, 770 | voice features, not relevant for DancePilot |
+| iBluetoothCtrl | 771 | SET_DEVICE_DISCOVERABLE(0), GET_BT_STATE(1), REGISTER_APP_TO_WHITELIST(4), GET_HOST_BT_ADDRESS(5) |
+| iStrettoUpgrade | 772 | firmware upgrade, **never to be used by DancePilot** |
+
+PartyUp therefore runs over the XUp broadcaster/receiver features plus BLE advertising for the receivers
+(`grouping/xup/*`, `XupReceiverBLEController`), and a separate WASP grouping path (`grouping/xup/wasp/*`) and an APOLLO path exist.
+The payloads of these commands (add receiver, broadcast mode) are **not decoded yet**.
 
 ## 3. Feature matrix (so far)
 
