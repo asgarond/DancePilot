@@ -113,6 +113,8 @@ fun HudButton(
     selected: Boolean = false,
     maxLines: Int = 1,
     compact: Boolean = false,
+    /** The orange triangle before the label; left out where room is short. */
+    marker: Boolean = true,
 ) {
     val shape = ChamferShape(10.dp)
     Row(
@@ -122,19 +124,21 @@ fun HudButton(
             .background(Brush.verticalGradient(listOf(HudColors.PanelTop, HudColors.PanelBottom)))
             .border(if (selected) 2.dp else 1.dp, if (selected) HudColors.Accent else HudColors.Line, shape)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = if (compact) 8.dp else 12.dp, vertical = 8.dp),
+            .padding(horizontal = if (compact || !marker) 8.dp else 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Canvas(Modifier.size(if (compact) 6.dp else 8.dp, 11.dp)) {
-            val p = Path().apply {
-                moveTo(0f, 0f)
-                lineTo(size.width, size.height / 2f)
-                lineTo(0f, size.height)
-                close()
+        if (marker) {
+            Canvas(Modifier.size(if (compact) 6.dp else 8.dp, 11.dp)) {
+                val p = Path().apply {
+                    moveTo(0f, 0f)
+                    lineTo(size.width, size.height / 2f)
+                    lineTo(0f, size.height)
+                    close()
+                }
+                drawPath(p, HudColors.Accent)
             }
-            drawPath(p, HudColors.Accent)
+            Spacer(Modifier.width(if (compact) 6.dp else 8.dp))
         }
-        Spacer(Modifier.width(if (compact) 6.dp else 8.dp))
         if (maxLines > 1) {
             FitText(
                 text = label.uppercase(),
@@ -153,6 +157,7 @@ fun HudButton(
                 maxLines = 1,
                 softWrap = false,
                 autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = 18.sp),
+                textAlign = if (marker) null else TextAlign.Center,
                 modifier = Modifier.weight(1f),
             )
         }

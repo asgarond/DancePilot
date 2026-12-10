@@ -190,7 +190,7 @@ private fun QueueRow(
 }
 
 @Composable
-private fun QueueAction(symbol: String, description: String, onClick: () -> Unit, modifier: Modifier) {
+internal fun QueueAction(symbol: String, description: String, onClick: () -> Unit, modifier: Modifier) {
     HudIconButton(description = description, onClick = onClick, modifier = modifier) {
         Text(symbol, color = HudColors.Text, fontSize = 18.sp)
     }

@@ -10,7 +10,6 @@
     <string name="music_folder_label">Musikordner</string>
     <string name="choose_music_folder">Musikordner auswählen</string>
     <string name="setup_missing_folder">Noch kein Musikordner ausgewählt.</string>
-    <string name="not_built_yet">Dieser Modus wird als Nächstes umgesetzt.</string>
     <string name="pick_a_dance">Tanzart antippen, um die Titel zu sehen.</string>
     <string name="no_tracks_for_dance">Keine Titel mit dieser Tanzart im Genre-Tag gefunden.</string>
     <string name="favorite_add">Als Favorit markieren</string>
@@ -56,4 +55,16 @@
     <string name="tempo_original">Original: %1$d BPM</string>
     <string name="tempo_measuring">BPM wird ermittelt …</string>
     <string name="tempo_unknown">Die BPM dieses Titels lassen sich nicht bestimmen.</string>
+    <string name="sequence_default">Sequenz %1$d</string>
+    <string name="sequence_empty">Noch nicht belegt. Tippe rechts die Tänze in der gewünschten Reihenfolge an.</string>
+    <string name="sequence_unsaved">Nicht gespeichert</string>
+    <string name="sequence_save">Speichern</string>
+    <string name="sequence_start">Start</string>
+    <string name="sequence_rename">Name der Sequenz</string>
+    <string name="sequence_overwrite_title">Sequenz %1$d überschreiben?</string>
+    <string name="sequence_overwrite_text">Die gespeicherte Tanzfolge wird durch die neue ersetzt.</string>
+    <string name="overwrite">Überschreiben</string>
+    <string name="apply">Übernehmen</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="no_favorites_for">Keine Favoriten für %1$s. Hier tippen, um welche zu wählen.</string>
 </resources>

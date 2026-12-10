@@ -204,6 +204,37 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    /**
+     * Replaces the queue with a random favourite for each of [dances] and starts playing. If a dance has no favourite,
+     * nothing changes and [onMissing] names those dances.
+     */
+    fun startSequence(dances: List<DanceType>, onMissing: (List<DanceType>) -> Unit, onStarted: () -> Unit) {
+        viewModelScope.launch {
+            addLock.withLock {
+                val player = controller ?: return@withLock
+                val favorites = dances.distinct().associateWith { dao.favoritesByDance(it.code) }
+                val missing = favorites.filterValues { it.isEmpty() }.keys.toList()
+                if (missing.isNotEmpty()) {
+                    onMissing(missing)
+                    return@withLock
+                }
+                val chosen = mutableListOf<Long>()
+                val items = dances.map { dance ->
+                    val pool = favorites.getValue(dance)
+                    val id = FavoritePicker.pick(pool.map { it.id }, chosen)!!
+                    chosen += id
+                    val track = pool.first { it.id == id }
+                    track.toMediaItem(dance, readDuration(track.uri))
+                }
+                stopPreview()
+                player.setMediaItems(items)
+                player.prepare()
+                player.play()
+                onStarted()
+            }
+        }
+    }
+
     /** Plays [track] for listening; the same title again stops it. The queue is paused first and stays paused. */
     fun togglePreview(track: TrackEntity) {
         if (previewId.value == track.id) {

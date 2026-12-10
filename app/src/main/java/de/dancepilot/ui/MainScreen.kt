@@ -29,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import de.dancepilot.R
 import de.dancepilot.domain.DanceType
 
@@ -61,9 +62,10 @@ fun HudTopBar(onSettings: () -> Unit, modifier: Modifier = Modifier) {
     }
 }
 
-/** Main screen with the three playback modes. Their content follows in later steps. */
+/** Main screen with the three playback modes. */
 @Composable
 fun MainScreen(folderUri: String?, library: LibraryViewModel, player: PlayerViewModel, onOpenSettings: () -> Unit) {
+    val sequences: SequenceViewModel = viewModel()
     var mode by rememberSaveable { mutableIntStateOf(0) }
     // Code of the dance whose titles cover the content area, or null.
     var titlesFor by rememberSaveable { mutableStateOf<String?>(null) }
@@ -115,10 +117,18 @@ fun MainScreen(folderUri: String?, library: LibraryViewModel, player: PlayerView
                     onShowTitles = { titlesFor = it.code },
                     modifier = Modifier.padding(bottom = 8.dp),
                 )
+            } else if (mode == 1) {
+                SequenceScreen(
+                    sequences = sequences,
+                    player = player,
+                    library = library,
+                    onShowTitles = { titlesFor = it.code },
+                    // The chosen titles show up in the list of the first tab.
+                    onStarted = { mode = 0 },
+                    modifier = Modifier.padding(bottom = 8.dp),
+                )
             } else if (mode == 2) {
                 LibraryScreen(library, onShowTitles = { titlesFor = it.code }, modifier = Modifier.padding(bottom = 8.dp))
-            } else {
-                Text(stringResource(R.string.not_built_yet), color = HudColors.TextDim, fontSize = 14.sp)
             }
         }
         // Lies over the list and the tiles; the player below stays usable.
