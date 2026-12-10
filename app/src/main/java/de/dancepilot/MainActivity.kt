@@ -16,6 +16,7 @@ import de.dancepilot.ui.DancePilotTheme
 import de.dancepilot.ui.HudBackground
 import de.dancepilot.ui.LibraryViewModel
 import de.dancepilot.ui.MainScreen
+import de.dancepilot.ui.PlayerViewModel
 import de.dancepilot.ui.SettingsScreen
 import de.dancepilot.ui.SettingsViewModel
 
@@ -31,6 +32,7 @@ class MainActivity : ComponentActivity() {
             DancePilotTheme {
                 val settings: SettingsViewModel = viewModel()
                 val library: LibraryViewModel = viewModel()
+                val player: PlayerViewModel = viewModel()
                 val folderUri by settings.folderUri.collectAsStateWithLifecycle()
                 val scanState by settings.scanState.collectAsStateWithLifecycle()
                 var showSettings by rememberSaveable { mutableStateOf(false) }
@@ -45,7 +47,12 @@ class MainActivity : ComponentActivity() {
                             onBack = { showSettings = false },
                         )
                     } else {
-                        MainScreen(folderUri = folderUri, library = library, onOpenSettings = { showSettings = true })
+                        MainScreen(
+                            folderUri = folderUri,
+                            library = library,
+                            player = player,
+                            onOpenSettings = { showSettings = true },
+                        )
                     }
                 }
             }

@@ -1,5 +1,6 @@
 package de.dancepilot
 
+import de.dancepilot.domain.DanceGroup
 import de.dancepilot.domain.DanceType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -7,11 +8,16 @@ import org.junit.Test
 
 class DanceTypeTest {
     @Test
-    fun codesAreTheElevenFixedOnes() {
-        assertEquals(
-            listOf("BCT", "CHA", "JVE", "MBO", "QST", "RBA", "SBA", "SLF", "SWZ", "TGO", "VWZ"),
-            DanceType.entries.map { it.code },
-        )
+    fun tilesAreSortedIntoStandardAndLatin() {
+        fun codes(group: DanceGroup) = DanceType.entries.filter { it.group == group }.map { it.code }
+        assertEquals(listOf("SWZ", "TGO", "VWZ", "SLF", "QST", "PAD"), codes(DanceGroup.STANDARD))
+        assertEquals(listOf("SBA", "CHA", "RBA", "JVE", "MBO", "BCT"), codes(DanceGroup.LATIN))
+    }
+
+    @Test
+    fun pasoDobleIsRecognised() {
+        assertEquals(DanceType.PAD, DanceType.fromGenre("Paso Doble"))
+        assertEquals(DanceType.PAD, DanceType.fromGenre("Pasodoble"))
     }
 
     @Test

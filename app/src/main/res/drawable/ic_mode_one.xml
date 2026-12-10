@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Repeat the current track: loop arrows with a "1" in a filled circle. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M15,2 L19,6 L15,10 M3,12 V10 A4,4 0 0 1 7,6 H19 M7,22 L3,18 L7,14 M3,18 H8" />
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
+        android:pathData="M17,10.5 A6.5,6.5 0 1 1 16.99,10.5 Z M15.2,15.1 L17.4,13.5 H18.5 V20.5 H16.7 V15.8 L15.2,16.8 Z" />
+</vector>

@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -172,10 +173,12 @@ fun FitText(
     textAlign: TextAlign? = null,
 ) {
     val measurer = rememberTextMeasurer()
+    // Measure with the same style the text is drawn with; the theme adds letter spacing.
+    val base = LocalTextStyle.current
     BoxWithConstraints(modifier) {
         val widthPx = constraints.maxWidth
         val words = text.split(' ').filter { it.isNotEmpty() }
-        fun style(size: Float) = TextStyle(fontSize = size.sp, fontWeight = weight)
+        fun style(size: Float) = base.merge(TextStyle(fontSize = size.sp, fontWeight = weight))
         fun oneLineFits(size: Float) =
             measurer.measure(text, style(size), softWrap = false, maxLines = 1).size.width <= widthPx
         fun wordsFit(size: Float) = words.all {
@@ -192,8 +195,7 @@ fun FitText(
         Text(
             text = text,
             color = color,
-            fontWeight = weight,
-            fontSize = size.sp,
+            style = style(size),
             maxLines = if (wrap) maxLines else 1,
             softWrap = wrap,
             textAlign = textAlign,

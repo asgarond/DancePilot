@@ -1,25 +1,34 @@
 package de.dancepilot.domain
 
+/** The two columns of dance tiles. */
+enum class DanceGroup(val label: String) {
+    STANDARD("Standard"),
+    LATIN("Latein"),
+}
+
 /**
- * The eleven dances with their fixed three-letter codes (specification 2). Display names and tag aliases are kept
- * apart from the codes, so a code stays valid when a label changes.
+ * The twelve dances with their fixed three-letter codes (specification 2, plus Paso Doble). Display names (English) and tag
+ * aliases are kept apart from the codes, so a code stays valid when a label changes. The order here is the order of
+ * the tiles. Paso Doble is listed under Standard at the user's wish.
  *
  * Aliases are compared after [normalize]: lower case, "-" and "_" turned into spaces, spaces collapsed.
  */
-enum class DanceType(val code: String, val label: String, aliases: List<String>) {
-    BCT("BCT", "Bachata", listOf("bachata")),
-    CHA("CHA", "Cha-Cha-Cha", listOf("cha cha", "cha cha cha", "chacha", "chachacha")),
-    JVE("JVE", "Jive", listOf("jive")),
-    MBO("MBO", "Mambo", listOf("mambo")),
-    QST("QST", "Quickstep", listOf("quickstep", "quick step")),
-    RBA("RBA", "Rumba", listOf("rumba")),
-    SBA("SBA", "Samba", listOf("samba")),
-    SLF("SLF", "Slowfox", listOf("slowfox", "slow fox", "slow foxtrot", "slow foxtrott")),
-    SWZ("SWZ", "Langsamer Walzer", listOf("slow waltz", "english waltz", "langsamer walzer")),
-    TGO("TGO", "Tango", listOf("tango")),
+enum class DanceType(val code: String, val label: String, val group: DanceGroup, aliases: List<String>) {
+    SWZ("SWZ", "Slow Waltz", DanceGroup.STANDARD, listOf("slow waltz", "english waltz", "langsamer walzer")),
+    TGO("TGO", "Tango", DanceGroup.STANDARD, listOf("tango")),
 
     // The user's decision (2026-11-22): a plain "Walzer" in the genre tag means Viennese Waltz.
-    VWZ("VWZ", "Wiener Walzer", listOf("viennese waltz", "wiener walzer", "walzer")),
+    VWZ("VWZ", "Viennese Waltz", DanceGroup.STANDARD, listOf("viennese waltz", "wiener walzer", "walzer")),
+    SLF("SLF", "Slow Foxtrot", DanceGroup.STANDARD, listOf("slowfox", "slow fox", "slow foxtrot", "slow foxtrott")),
+    QST("QST", "Quickstep", DanceGroup.STANDARD, listOf("quickstep", "quick step")),
+    PAD("PAD", "Paso Doble", DanceGroup.STANDARD, listOf("paso doble", "pasodoble", "paso")),
+
+    SBA("SBA", "Samba", DanceGroup.LATIN, listOf("samba")),
+    CHA("CHA", "Cha-Cha-Cha", DanceGroup.LATIN, listOf("cha cha", "cha cha cha", "chacha", "chachacha")),
+    RBA("RBA", "Rumba", DanceGroup.LATIN, listOf("rumba")),
+    JVE("JVE", "Jive", DanceGroup.LATIN, listOf("jive")),
+    MBO("MBO", "Mambo", DanceGroup.LATIN, listOf("mambo")),
+    BCT("BCT", "Bachata", DanceGroup.LATIN, listOf("bachata")),
     ;
 
     private val normalizedAliases: Set<String> = aliases.map { normalizeDanceText(it) }.toSet()

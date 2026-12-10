@@ -8,6 +8,7 @@ import de.dancepilot.data.DanceCount
 import de.dancepilot.data.TrackEntity
 import de.dancepilot.domain.DanceType
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -34,6 +35,8 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
 
     val withoutDance: StateFlow<Int> = dao.observeWithoutDance()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
+
+    fun tracksOf(dance: DanceType): Flow<List<TrackEntity>> = dao.observeByDance(dance.code)
 
     fun select(dance: DanceType) {
         selected.value = dance

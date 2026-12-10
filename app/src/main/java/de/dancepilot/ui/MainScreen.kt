@@ -1,5 +1,6 @@
 package de.dancepilot.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -28,6 +30,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.dancepilot.R
+import de.dancepilot.domain.DanceType
 
 /** Top bar: app title on the left, settings button on the right. */
 @Composable
@@ -60,10 +63,15 @@ fun HudTopBar(onSettings: () -> Unit, modifier: Modifier = Modifier) {
 
 /** Main screen with the three playback modes. Their content follows in later steps. */
 @Composable
-fun MainScreen(folderUri: String?, library: LibraryViewModel, onOpenSettings: () -> Unit) {
+fun MainScreen(folderUri: String?, library: LibraryViewModel, player: PlayerViewModel, onOpenSettings: () -> Unit) {
     var mode by rememberSaveable { mutableIntStateOf(0) }
+    // Code of the dance whose titles cover the content area, or null.
+    var titlesFor by rememberSaveable { mutableStateOf<String?>(null) }
+    val titlesDance = DanceType.fromCode(titlesFor)
+    BackHandler(enabled = titlesDance != null) { titlesFor = null }
+    var tempoOpen by rememberSaveable { mutableStateOf(false) }
     val titles = listOf(R.string.mode_instant, R.string.mode_sequence, R.string.mode_playlist)
-    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().navigationBarsPadding()) {
         HudTopBar(onSettings = onOpenSettings)
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp),
@@ -72,7 +80,10 @@ fun MainScreen(folderUri: String?, library: LibraryViewModel, onOpenSettings: ()
             titles.forEachIndexed { index, title ->
                 HudButton(
                     label = stringResource(title),
-                    onClick = { mode = index },
+                    onClick = {
+                        mode = index
+                        titlesFor = null
+                    },
                     selected = mode == index,
                     maxLines = 2,
                     compact = true,
@@ -80,7 +91,8 @@ fun MainScreen(folderUri: String?, library: LibraryViewModel, onOpenSettings: ()
                 )
             }
         }
-        Column(Modifier.fillMaxSize().navigationBarsPadding().padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Box(Modifier.fillMaxWidth().weight(1f)) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (folderUri == null) {
                 Text(stringResource(R.string.setup_missing_folder), color = HudColors.Text, fontSize = 16.sp)
                 HudButton(
@@ -88,11 +100,30 @@ fun MainScreen(folderUri: String?, library: LibraryViewModel, onOpenSettings: ()
                     onClick = onOpenSettings,
                     modifier = Modifier.fillMaxWidth(),
                 )
+            } else if (titlesDance != null) {
+                DanceTitlesScreen(
+                    dance = titlesDance,
+                    library = library,
+                    player = player,
+                    onBack = { titlesFor = null },
+                    modifier = Modifier.padding(bottom = 8.dp),
+                )
+            } else if (mode == 0) {
+                InstantScreen(
+                    player = player,
+                    library = library,
+                    onShowTitles = { titlesFor = it.code },
+                    modifier = Modifier.padding(bottom = 8.dp),
+                )
             } else if (mode == 2) {
-                LibraryScreen(library)
+                LibraryScreen(library, onShowTitles = { titlesFor = it.code }, modifier = Modifier.padding(bottom = 8.dp))
             } else {
                 Text(stringResource(R.string.not_built_yet), color = HudColors.TextDim, fontSize = 14.sp)
             }
         }
+        // Lies over the list and the tiles; the player below stays usable.
+        if (tempoOpen) TempoPopup(player, onClose = { tempoOpen = false })
+        }
+        PlayerBar(player, onTempo = { tempoOpen = true })
     }
 }

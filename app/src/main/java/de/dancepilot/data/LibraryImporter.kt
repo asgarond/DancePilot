@@ -22,7 +22,7 @@ data class LibraryResult(
 
 /**
  * Reads the music tree into the database. Files whose size and modification time are unchanged are not
- * opened again. A re-scan updates file facts but keeps the user's data (favourites). Files that are gone are
+ * opened again. A re-scan updates file facts but keeps the user's data (favourites, saved tempo). Files that are gone are
  * marked missing, not deleted.
  */
 class LibraryImporter(private val context: Context, private val db: AppDatabase) {
@@ -60,8 +60,11 @@ class LibraryImporter(private val context: Context, private val db: AppDatabase)
         val key = file.uri.toString()
         val existing = dao.byUri(key)
         if (existing != null && existing.sizeBytes == file.sizeBytes && existing.modifiedMs == file.modifiedMs) {
+            // The app may know more dances than at the last scan, so the stored genre is matched again.
+            val code = DanceType.fromGenre(existing.genreRaw)?.code
+            if (code != existing.danceCode) dao.update(existing.copy(danceCode = code))
             dao.markSeen(existing.id, scanId)
-            return Upsert(existing.danceCode != null, tagError = false)
+            return Upsert(code != null, tagError = false)
         }
         var tagError = false
         val tags = try {
@@ -86,6 +89,8 @@ class LibraryImporter(private val context: Context, private val db: AppDatabase)
             isFavorite = existing?.isFavorite ?: false,
             available = true,
             seenInScan = scanId,
+            bpmBase = existing?.bpmBase,
+            bpmSaved = existing?.bpmSaved,
         )
         if (existing == null) dao.insert(track) else dao.update(track)
         return Upsert(dance != null, tagError)

@@ -1,6 +1,7 @@
 package de.dancepilot.data
 
 import android.content.Context
+import androidx.room.AutoMigration
 import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Database
@@ -43,6 +44,26 @@ data class TrackEntity(
     val available: Boolean = true,
     /** Id of the last scan that saw this file. */
     val seenInScan: Long = 0,
+    /** Tempo the app measured in the audio, for files without a usable BPM tag. */
+    val bpmBase: Double? = null,
+    /** Tempo the user saved for this track; it is applied every time the track plays. */
+    val bpmSaved: Int? = null,
+) {
+    /** Tempo of the recording itself. */
+    val originalBpm: Double? get() = bpmTag?.takeIf { it in 40.0..260.0 } ?: bpmBase
+
+    /** Playing speed that turns the recording's tempo into the saved one. */
+    val playSpeed: Float
+        get() {
+            val original = originalBpm ?: return 1f
+            val wanted = bpmSaved ?: return 1f
+            return (wanted / original).toFloat().coerceIn(0.5f, 2f)
+        }
+}
+
+data class SavedTempo(
+    val id: Long,
+    val bpmSaved: Int,
 )
 
 data class DanceCount(
@@ -55,6 +76,21 @@ data class DanceCount(
 interface TrackDao {
     @Query("SELECT * FROM tracks WHERE uri = :uri")
     suspend fun byUri(uri: String): TrackEntity?
+
+    @Query("SELECT * FROM tracks WHERE id = :id")
+    suspend fun byId(id: Long): TrackEntity?
+
+    @Query("SELECT * FROM tracks WHERE id = :id")
+    fun observeById(id: Long): Flow<TrackEntity?>
+
+    @Query("SELECT id, bpmSaved FROM tracks WHERE bpmSaved IS NOT NULL")
+    fun observeSavedTempos(): Flow<List<SavedTempo>>
+
+    @Query("UPDATE tracks SET bpmBase = :bpm WHERE id = :id")
+    suspend fun setBpmBase(id: Long, bpm: Double)
+
+    @Query("UPDATE tracks SET bpmSaved = :bpm WHERE id = :id")
+    suspend fun setBpmSaved(id: Long, bpm: Int)
 
     @Insert
     suspend fun insert(track: TrackEntity): Long
@@ -72,6 +108,9 @@ interface TrackDao {
     @Query("SELECT * FROM tracks WHERE danceCode = :code AND available = 1 ORDER BY title COLLATE NOCASE")
     fun observeByDance(code: String): Flow<List<TrackEntity>>
 
+    @Query("SELECT * FROM tracks WHERE danceCode = :code AND available = 1 AND isFavorite = 1")
+    suspend fun favoritesByDance(code: String): List<TrackEntity>
+
     @Query(
         "SELECT danceCode AS danceCode, COUNT(*) AS total, SUM(isFavorite) AS favorites FROM tracks " +
             "WHERE available = 1 AND danceCode IS NOT NULL GROUP BY danceCode",
@@ -85,7 +124,12 @@ interface TrackDao {
     suspend fun setFavorite(id: Long, favorite: Boolean)
 }
 
-@Database(entities = [TrackEntity::class], version = 1, exportSchema = true)
+@Database(
+    entities = [TrackEntity::class],
+    version = 2,
+    exportSchema = true,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
+)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun tracks(): TrackDao
 
