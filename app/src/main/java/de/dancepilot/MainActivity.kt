@@ -1,0 +1,54 @@
+package de.dancepilot
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import de.dancepilot.ui.DancePilotTheme
+import de.dancepilot.ui.HudBackground
+import de.dancepilot.ui.LibraryViewModel
+import de.dancepilot.ui.MainScreen
+import de.dancepilot.ui.SettingsScreen
+import de.dancepilot.ui.SettingsViewModel
+
+/** Single activity. Two screens for now: the main screen with the three modes, and the settings. */
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+        )
+        setContent {
+            DancePilotTheme {
+                val settings: SettingsViewModel = viewModel()
+                val library: LibraryViewModel = viewModel()
+                val folderUri by settings.folderUri.collectAsStateWithLifecycle()
+                val scanState by settings.scanState.collectAsStateWithLifecycle()
+                var showSettings by rememberSaveable { mutableStateOf(false) }
+                BackHandler(enabled = showSettings) { showSettings = false }
+                HudBackground {
+                    if (showSettings) {
+                        SettingsScreen(
+                            folderUri = folderUri,
+                            scanState = scanState,
+                            onFolderPicked = settings::setFolder,
+                            onRescan = { folderUri?.let(settings::scan) },
+                            onBack = { showSettings = false },
+                        )
+                    } else {
+                        MainScreen(folderUri = folderUri, library = library, onOpenSettings = { showSettings = true })
+                    }
+                }
+            }
+        }
+    }
+}

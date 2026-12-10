@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DancePilot</string>
+    <string name="mode_instant">Sofort Tanzen</string>
+    <string name="mode_sequence">Sequenz</string>
+    <string name="mode_playlist">Playlist</string>
+    <string name="settings">Einstellungen</string>
+    <string name="back">Zurück</string>
+    <string name="open_settings">Einstellungen öffnen</string>
+    <string name="music_folder_label">Musikordner</string>
+    <string name="choose_music_folder">Musikordner auswählen</string>
+    <string name="setup_missing_folder">Noch kein Musikordner ausgewählt.</string>
+    <string name="not_built_yet">Dieser Modus wird als Nächstes umgesetzt.</string>
+    <string name="pick_a_dance">Tanzart antippen, um die Titel zu sehen.</string>
+    <string name="no_tracks_for_dance">Keine Titel mit dieser Tanzart im Genre-Tag gefunden.</string>
+    <string name="favorite_add">Als Favorit markieren</string>
+    <string name="favorite_remove">Favorit entfernen</string>
+    <string name="tile_count">%1$d Titel</string>
+    <string name="folder_access_full">Lese- und Schreibzugriff gespeichert.</string>
+    <string name="folder_access_read_only">Nur Lesezugriff. Tags können nicht in die Dateien geschrieben werden.</string>
+    <string name="folder_access_lost">Zugriff verloren. Bitte den Ordner neu auswählen.</string>
+    <string name="folder_permission_failed">Der Zugriff auf den Ordner konnte nicht gespeichert werden. Bitte erneut auswählen.</string>
+    <string name="folder_hint">Wähle den obersten Ordner deiner Musik, zum Beispiel „Music“. Alle Unterordner werden automatisch mit durchsucht; die MP3-Dateien müssen nicht im gewählten Ordner selbst liegen. Der ganze Speicher lässt sich unter Android nicht auswählen.</string>
+    <string name="rescan_folder">Ordner neu prüfen</string>
+    <string name="scan_running">Suche läuft: %1$d MP3-Dateien in %2$d Ordnern bisher.</string>
+    <string name="scan_reading_tags">Tags werden gelesen: %1$d von %2$d.</string>
+    <string name="scan_with_dance">%1$d Dateien mit Tanzart im Genre-Tag.</string>
+    <string name="scan_without_dance">%1$d Dateien ohne erkannte Tanzart im Tag. Sie werden in den Listen ignoriert.</string>
+    <string name="scan_tag_errors">%1$d Dateien konnten nicht gelesen werden.</string>
+    <string name="scan_done">%1$d MP3-Dateien in %2$d Ordnern gefunden (alle Unterordner eingeschlossen).</string>
+    <string name="scan_other_audio">Zusätzlich %1$d Audiodateien in anderen Formaten (m4a, opus, ogg), die noch nicht unterstützt werden.</string>
+    <string name="scan_none">Keine MP3-Dateien in %1$d Ordnern gefunden. Wähle einen übergeordneten Ordner.</string>
+    <string name="scan_failed">Der Ordner konnte nicht gelesen werden. Bitte neu auswählen.</string>
+</resources>
