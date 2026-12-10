@@ -67,6 +67,14 @@ class SequenceViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    /** Empties a register, including its name and unsaved changes. */
+    fun delete(index: Int) {
+        viewModelScope.launch {
+            store.setSequence(index, DanceSequence())
+            drafts.update { it - index }
+        }
+    }
+
     private fun edit(change: (DanceSequence) -> DanceSequence) {
         val current = state.value
         // Read the draft itself: two quick taps must not both start from the same shown state.

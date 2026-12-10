@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -33,10 +34,14 @@ import de.dancepilot.domain.DanceType
  * dances. The tiles share the height that is there, so all of them stay visible on small phones.
  */
 @Composable
-fun DanceColumns(modifier: Modifier = Modifier, tile: @Composable (DanceType, Modifier) -> Unit) {
+fun DanceColumns(
+    modifier: Modifier = Modifier,
+    columnWidth: Dp = 60.dp,
+    tile: @Composable (DanceType, Modifier) -> Unit,
+) {
     Row(modifier.heightIn(max = 480.dp).fillMaxHeight(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         DanceGroup.entries.forEach { group ->
-            Column(Modifier.width(60.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(Modifier.width(columnWidth).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 DanceType.entries.filter { it.group == group }.forEach { dance ->
                     tile(dance, Modifier.fillMaxWidth().weight(1f))
                 }

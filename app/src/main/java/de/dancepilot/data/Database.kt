@@ -83,6 +83,9 @@ interface TrackDao {
     @Query("SELECT * FROM tracks WHERE id = :id")
     fun observeById(id: Long): Flow<TrackEntity?>
 
+    @Query("SELECT * FROM tracks WHERE id IN (:ids)")
+    fun observeByIds(ids: List<Long>): Flow<List<TrackEntity>>
+
     @Query("SELECT id, bpmSaved FROM tracks WHERE bpmSaved IS NOT NULL")
     fun observeSavedTempos(): Flow<List<SavedTempo>>
 

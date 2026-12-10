@@ -235,6 +235,25 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    /** Replaces the queue with exactly these tracks, in this order, and plays. Missing files are left out. */
+    fun startPlaylist(trackIds: List<Long>, onStarted: () -> Unit) {
+        viewModelScope.launch {
+            addLock.withLock {
+                val player = controller ?: return@withLock
+                val items = trackIds.mapNotNull { id ->
+                    val track = dao.byId(id)?.takeIf { it.available } ?: return@mapNotNull null
+                    track.toMediaItem(DanceType.fromCode(track.danceCode), readDuration(track.uri))
+                }
+                if (items.isEmpty()) return@withLock
+                stopPreview()
+                player.setMediaItems(items)
+                player.prepare()
+                player.play()
+                onStarted()
+            }
+        }
+    }
+
     /** Plays [track] for listening; the same title again stops it. The queue is paused first and stays paused. */
     fun togglePreview(track: TrackEntity) {
         if (previewId.value == track.id) {
@@ -378,9 +397,9 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    private fun TrackEntity.toMediaItem(dance: DanceType, durationMs: Long?): MediaItem {
+    private fun TrackEntity.toMediaItem(dance: DanceType?, durationMs: Long?): MediaItem {
         val extras = Bundle().apply {
-            putString(EXTRA_DANCE, dance.code)
+            putString(EXTRA_DANCE, dance?.code)
             if (durationMs != null) putLong(EXTRA_DURATION, durationMs)
         }
         return MediaItem.Builder()

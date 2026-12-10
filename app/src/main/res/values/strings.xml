@@ -10,7 +10,6 @@
     <string name="music_folder_label">Musikordner</string>
     <string name="choose_music_folder">Musikordner auswählen</string>
     <string name="setup_missing_folder">Noch kein Musikordner ausgewählt.</string>
-    <string name="pick_a_dance">Tanzart antippen, um die Titel zu sehen.</string>
     <string name="no_tracks_for_dance">Keine Titel mit dieser Tanzart im Genre-Tag gefunden.</string>
     <string name="favorite_add">Als Favorit markieren</string>
     <string name="favorite_remove">Favorit entfernen</string>
@@ -57,14 +56,23 @@
     <string name="tempo_unknown">Die BPM dieses Titels lassen sich nicht bestimmen.</string>
     <string name="sequence_default">Sequenz %1$d</string>
     <string name="sequence_empty">Noch nicht belegt. Tippe rechts die Tänze in der gewünschten Reihenfolge an.</string>
-    <string name="sequence_unsaved">Nicht gespeichert</string>
-    <string name="sequence_save">Speichern</string>
-    <string name="sequence_start">Start</string>
-    <string name="sequence_rename">Name der Sequenz</string>
     <string name="sequence_overwrite_title">Sequenz %1$d überschreiben?</string>
-    <string name="sequence_overwrite_text">Die gespeicherte Tanzfolge wird durch die neue ersetzt.</string>
     <string name="overwrite">Überschreiben</string>
     <string name="apply">Übernehmen</string>
     <string name="cancel">Abbrechen</string>
     <string name="no_favorites_for">Keine Favoriten für %1$s. Hier tippen, um welche zu wählen.</string>
+    <string name="unsaved">Nicht gespeichert</string>
+    <string name="save">Speichern</string>
+    <string name="start">Start</string>
+    <string name="rename">Name ändern</string>
+    <string name="overwrite_text">Der gespeicherte Inhalt wird durch den neuen ersetzt.</string>
+    <string name="playlist_default">Playlist %1$d</string>
+    <string name="playlist_empty">Noch nicht belegt. Tippe rechts einen Tanz an und füge Titel hinzu.</string>
+    <string name="playlist_overwrite_title">Playlist %1$d überschreiben?</string>
+    <string name="add">Hinzufügen</string>
+    <string name="file_missing">Datei fehlt</string>
+    <string name="titles_hint_playlist">Titel antippen zum Anhören. Ziel: %1$s (%2$d Titel). Danach „Speichern“.</string>
+    <string name="delete">Löschen</string>
+    <string name="delete_title">%1$s löschen?</string>
+    <string name="delete_text">Der gespeicherte Inhalt und der Name werden entfernt.</string>
 </resources>

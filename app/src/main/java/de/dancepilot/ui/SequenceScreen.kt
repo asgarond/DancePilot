@@ -1,10 +1,10 @@
 package de.dancepilot.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -16,10 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,8 +25,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -38,8 +33,6 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.dancepilot.R
 import de.dancepilot.domain.DanceType
-
-private const val MAX_NAME = 30
 
 /**
  * "Sequenz": five registers on top, the dances of the selected one on the left, the dance tiles on the right. "Start"
@@ -65,37 +58,20 @@ fun SequenceScreen(
     val name = sequence.name.ifEmpty { stringResource(R.string.sequence_default, state.register + 1) }
 
     Column(modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            state.occupied.forEachIndexed { index, occupied ->
-                RegisterButton(
-                    number = index + 1,
-                    occupied = occupied,
-                    selected = index == state.register,
-                    onClick = { sequences.select(index) },
-                    modifier = Modifier.weight(1f),
-                )
-            }
-        }
-        Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        RegisterRow(
+            occupied = state.occupied,
+            selected = state.register,
+            description = { stringResource(R.string.sequence_default, it) },
+            onSelect = sequences::select,
+            onDelete = sequences::delete,
+        )
+        BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+        val tileWidth = registerWidth(maxWidth)
+        Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(RegisterGap)) {
             Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 36.dp)
-                        .clickable(onClickLabel = stringResource(R.string.sequence_rename)) { renaming = true },
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    FitText(
-                        text = name,
-                        color = HudColors.Text,
-                        weight = FontWeight.Bold,
-                        maxLines = 1,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Text("✎", color = HudColors.Accent, fontSize = 18.sp, modifier = Modifier.padding(horizontal = 6.dp))
-                }
+                RegisterName(name, onRename = { renaming = true })
                 if (state.unsaved) {
-                    Text(stringResource(R.string.sequence_unsaved), color = HudColors.Warning, fontSize = 12.sp)
+                    Text(stringResource(R.string.unsaved), color = HudColors.Warning, fontSize = 12.sp)
                 }
                 Box(Modifier.fillMaxWidth().weight(1f)) {
                     if (sequence.isEmpty) {
@@ -135,33 +111,23 @@ fun SequenceScreen(
                         modifier = Modifier.clickable { onShowTitles(missing.first()) },
                     )
                 }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    HudButton(
-                        label = stringResource(R.string.sequence_save),
-                        onClick = {
-                            when {
-                                !state.unsaved -> Unit
-                                state.stored.isEmpty -> sequences.save()
-                                else -> confirmSave = true
-                            }
-                        },
-                        selected = state.unsaved,
-                        marker = false,
-                        modifier = Modifier.weight(1.3f),
-                    )
-                    HudButton(
-                        label = stringResource(R.string.sequence_start),
-                        onClick = {
-                            if (!sequence.isEmpty) {
-                                player.startSequence(sequence.dances, onMissing = { missing = it }, onStarted = onStarted)
-                            }
-                        },
-                        marker = false,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
+                SaveStartButtons(
+                    unsaved = state.unsaved,
+                    onSave = {
+                        when {
+                            !state.unsaved -> Unit
+                            state.stored.isEmpty -> sequences.save()
+                            else -> confirmSave = true
+                        }
+                    },
+                    onStart = {
+                        if (!sequence.isEmpty) {
+                            player.startSequence(sequence.dances, onMissing = { missing = it }, onStarted = onStarted)
+                        }
+                    },
+                )
             }
-            DanceColumns { dance, tileModifier ->
+            DanceColumns(columnWidth = tileWidth) { dance, tileModifier ->
                 val favorites = counts[dance.code]?.favorites ?: 0
                 DanceTile(
                     dance = dance,
@@ -174,62 +140,17 @@ fun SequenceScreen(
                 )
             }
         }
+        }
     }
 
     if (renaming) {
-        var text by remember { mutableStateOf(sequence.name) }
-        AlertDialog(
-            onDismissRequest = { renaming = false },
-            containerColor = HudColors.PanelBottom,
-            title = { Text(stringResource(R.string.sequence_rename)) },
-            text = { OutlinedTextField(value = text, onValueChange = { text = it.take(MAX_NAME) }, singleLine = true) },
-            confirmButton = {
-                TextButton(onClick = {
-                    sequences.rename(text)
-                    renaming = false
-                }) { Text(stringResource(R.string.apply)) }
-            },
-            dismissButton = { TextButton(onClick = { renaming = false }) { Text(stringResource(R.string.cancel)) } },
-        )
+        RenameDialog(sequence.name, onApply = sequences::rename, onDismiss = { renaming = false })
     }
     if (confirmSave) {
-        AlertDialog(
-            onDismissRequest = { confirmSave = false },
-            containerColor = HudColors.PanelBottom,
-            title = { Text(stringResource(R.string.sequence_overwrite_title, state.register + 1)) },
-            text = { Text(stringResource(R.string.sequence_overwrite_text)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    sequences.save()
-                    confirmSave = false
-                }) { Text(stringResource(R.string.overwrite)) }
-            },
-            dismissButton = { TextButton(onClick = { confirmSave = false }) { Text(stringResource(R.string.cancel)) } },
-        )
-    }
-}
-
-/** One of the five registers: its number, and a dot if something is stored in it. */
-@Composable
-private fun RegisterButton(number: Int, occupied: Boolean, selected: Boolean, onClick: () -> Unit, modifier: Modifier) {
-    val shape = ChamferShape(8.dp)
-    val description = stringResource(R.string.sequence_default, number)
-    Box(
-        modifier
-            .height(40.dp)
-            .clip(shape)
-            .background(Brush.verticalGradient(listOf(HudColors.PanelTop, HudColors.PanelBottom)))
-            .border(if (selected) 2.dp else 1.dp, if (selected) HudColors.Accent else HudColors.Line, shape)
-            .clickable(role = Role.Button, onClickLabel = description, onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            if (occupied) "$number •" else "$number",
-            color = if (occupied) HudColors.Text else HudColors.TextDim,
-            fontWeight = FontWeight.Bold,
-            fontSize = 17.sp,
-            maxLines = 1,
-            softWrap = false,
+        OverwriteDialog(
+            title = stringResource(R.string.sequence_overwrite_title, state.register + 1),
+            onConfirm = sequences::save,
+            onDismiss = { confirmSave = false },
         )
     }
 }

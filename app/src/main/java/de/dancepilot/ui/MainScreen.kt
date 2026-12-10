@@ -66,6 +66,7 @@ fun HudTopBar(onSettings: () -> Unit, modifier: Modifier = Modifier) {
 @Composable
 fun MainScreen(folderUri: String?, library: LibraryViewModel, player: PlayerViewModel, onOpenSettings: () -> Unit) {
     val sequences: SequenceViewModel = viewModel()
+    val playlists: PlaylistViewModel = viewModel()
     var mode by rememberSaveable { mutableIntStateOf(0) }
     // Code of the dance whose titles cover the content area, or null.
     var titlesFor by rememberSaveable { mutableStateOf<String?>(null) }
@@ -108,6 +109,7 @@ fun MainScreen(folderUri: String?, library: LibraryViewModel, player: PlayerView
                     library = library,
                     player = player,
                     onBack = { titlesFor = null },
+                    playlist = if (mode == 2) playlists else null,
                     modifier = Modifier.padding(bottom = 8.dp),
                 )
             } else if (mode == 0) {
@@ -128,7 +130,14 @@ fun MainScreen(folderUri: String?, library: LibraryViewModel, player: PlayerView
                     modifier = Modifier.padding(bottom = 8.dp),
                 )
             } else if (mode == 2) {
-                LibraryScreen(library, onShowTitles = { titlesFor = it.code }, modifier = Modifier.padding(bottom = 8.dp))
+                PlaylistScreen(
+                    playlists = playlists,
+                    player = player,
+                    library = library,
+                    onShowTitles = { titlesFor = it.code },
+                    onStarted = { mode = 0 },
+                    modifier = Modifier.padding(bottom = 8.dp),
+                )
             }
         }
         // Lies over the list and the tiles; the player below stays usable.
