@@ -15,6 +15,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import de.dancepilot.ui.AddTitlesScreen
+import de.dancepilot.ui.AddTitlesViewModel
 import de.dancepilot.ui.DancePilotTheme
 import de.dancepilot.ui.HudBackground
 import de.dancepilot.ui.LibraryViewModel
@@ -41,7 +43,11 @@ class MainActivity : ComponentActivity() {
                 val folderUri by settings.folderUri.collectAsStateWithLifecycle()
                 val scanState by settings.scanState.collectAsStateWithLifecycle()
                 var showSettings by rememberSaveable { mutableStateOf(false) }
-                BackHandler(enabled = showSettings) { showSettings = false }
+                var addingTitles by rememberSaveable { mutableStateOf(false) }
+                val newTitles: AddTitlesViewModel = viewModel()
+                BackHandler(enabled = showSettings) {
+                    if (addingTitles) addingTitles = false else showSettings = false
+                }
 
                 val keepScreenOn by settings.keepScreenOn.collectAsStateWithLifecycle()
                 // Only "is something playing", so the position updates do not redraw the whole app.
@@ -56,7 +62,15 @@ class MainActivity : ComponentActivity() {
                 }
 
                 HudBackground {
-                    if (showSettings) {
+                    val folder = folderUri
+                    if (showSettings && addingTitles && folder != null) {
+                        AddTitlesScreen(
+                            treeUri = folder,
+                            titles = newTitles,
+                            player = player,
+                            onBack = { addingTitles = false },
+                        )
+                    } else if (showSettings) {
                         SettingsScreen(
                             folderUri = folderUri,
                             scanState = scanState,
@@ -64,6 +78,7 @@ class MainActivity : ComponentActivity() {
                             onKeepScreenOn = settings::setKeepScreenOn,
                             onFolderPicked = settings::setFolder,
                             onRescan = { folderUri?.let(settings::scan) },
+                            onAddTitles = { addingTitles = true },
                             onBack = { showSettings = false },
                         )
                     } else {

@@ -89,7 +89,7 @@ fun DanceTile(
             autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = 18.sp, stepSize = 0.5.sp),
             modifier = Modifier.weight(3f, fill = false),
         )
-        Text(
+        if (info.isNotEmpty()) Text(
             info,
             color = if (available) HudColors.Accent else HudColors.TextDim,
             lineHeight = 1.15.em,

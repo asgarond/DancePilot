@@ -3,6 +3,7 @@ package de.dancepilot.ui
 import android.app.Application
 import android.content.ComponentName
 import android.media.MediaMetadataRetriever
+import android.net.Uri
 import android.os.Bundle
 import android.util.Log
 import androidx.core.content.ContextCompat
@@ -51,6 +52,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.io.File
 
 /** One entry of the playing queue as the UI shows it. */
 data class QueueEntry(
@@ -255,18 +257,23 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     /** Plays [track] for listening; the same title again stops it. The queue is paused first and stays paused. */
-    fun togglePreview(track: TrackEntity) {
-        if (previewId.value == track.id) {
+    fun togglePreview(track: TrackEntity) = togglePreview(track.id, track.uri.toUri(), track.playSpeed)
+
+    /** Listening to a picked file that is not in the library yet; [id] only tells the rows apart. */
+    fun togglePreview(id: Long, file: File) = togglePreview(id, Uri.fromFile(file), 1f)
+
+    private fun togglePreview(id: Long, uri: Uri, speed: Float) {
+        if (previewId.value == id) {
             stopPreview()
             return
         }
         controller?.pause()
         val player = preview ?: createPreviewPlayer().also { preview = it }
-        player.setMediaItem(MediaItem.fromUri(track.uri.toUri()))
-        player.setPlaybackSpeed(track.playSpeed)
+        player.setMediaItem(MediaItem.fromUri(uri))
+        player.setPlaybackSpeed(speed)
         player.prepare()
         player.play()
-        previewId.value = track.id
+        previewId.value = id
     }
 
     fun stopPreview() {

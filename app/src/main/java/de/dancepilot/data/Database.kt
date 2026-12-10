@@ -111,6 +111,9 @@ interface TrackDao {
     @Query("SELECT * FROM tracks WHERE danceCode = :code AND available = 1 ORDER BY title COLLATE NOCASE")
     fun observeByDance(code: String): Flow<List<TrackEntity>>
 
+    @Query("SELECT * FROM tracks WHERE danceCode = :code AND available = 1")
+    suspend fun byDance(code: String): List<TrackEntity>
+
     @Query("SELECT * FROM tracks WHERE danceCode = :code AND available = 1 AND isFavorite = 1")
     suspend fun favoritesByDance(code: String): List<TrackEntity>
 

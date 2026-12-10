@@ -6,15 +6,17 @@ import androidx.room.withTransaction
 import de.dancepilot.domain.DanceType
 import de.dancepilot.metadata.Id3Reader
 import de.dancepilot.metadata.Id3Tags
+import de.dancepilot.metadata.TagFile
+import java.io.File
 
 /** Summary of one import run. */
 data class LibraryResult(
     val mp3Count: Int,
     val folderCount: Int,
     val otherAudioCount: Int,
-    /** MP3 files whose genre tag names a dance. */
+    /** Files whose genre tag names a dance. */
     val withDance: Int,
-    /** MP3 files without a recognised dance: kept in the database but ignored in the lists. */
+    /** Files without a recognised dance: kept in the database but ignored in the lists. */
     val withoutDance: Int,
     /** Files whose tag could not be read at all. */
     val tagErrors: Int,
@@ -39,8 +41,8 @@ class LibraryImporter(private val context: Context, private val db: AppDatabase)
         var withDance = 0
         var withoutDance = 0
         var tagErrors = 0
-        val total = content.mp3Files.size
-        content.mp3Files.chunked(BATCH).forEachIndexed { batchIndex, batch ->
+        val total = content.files.size
+        content.files.chunked(BATCH).forEachIndexed { batchIndex, batch ->
             db.withTransaction {
                 for (file in batch) {
                     val result = upsert(file, scanId)
@@ -68,7 +70,7 @@ class LibraryImporter(private val context: Context, private val db: AppDatabase)
         }
         var tagError = false
         val tags = try {
-            context.contentResolver.openInputStream(file.uri)?.buffered()?.use { Id3Reader.read(it) } ?: Id3Tags()
+            readTags(file)
         } catch (e: Exception) {
             tagError = true
             Id3Tags()
@@ -94,6 +96,20 @@ class LibraryImporter(private val context: Context, private val db: AppDatabase)
         )
         if (existing == null) dao.insert(track) else dao.update(track)
         return Upsert(dance != null, tagError)
+    }
+
+    /** MP3 tags are read straight from the stream; the other formats need a temporary copy for the tag library. */
+    private fun readTags(file: FileEntry): Id3Tags {
+        val extension = file.name.substringAfterLast('.').lowercase()
+        val input = context.contentResolver.openInputStream(file.uri) ?: return Id3Tags()
+        if (extension == "mp3") return input.buffered().use { Id3Reader.read(it) }
+        val copy = File.createTempFile("scan", ".$extension", context.cacheDir)
+        try {
+            input.use { source -> copy.outputStream().use(source::copyTo) }
+            return TagFile.read(copy)
+        } finally {
+            copy.delete()
+        }
     }
 
     private companion object {

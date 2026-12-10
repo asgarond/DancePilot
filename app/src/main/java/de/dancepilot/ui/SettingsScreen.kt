@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -49,6 +50,7 @@ fun SettingsScreen(
     onKeepScreenOn: (Boolean) -> Unit,
     onFolderPicked: (String) -> Unit,
     onRescan: () -> Unit,
+    onAddTitles: () -> Unit,
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -75,27 +77,7 @@ fun SettingsScreen(
     LaunchedEffect(folderUri) { if (folderUri != null && scanState is ScanState.Idle) onRescan() }
 
     Column(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxWidth().statusBarsPadding()) {
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                HudIconButton(description = stringResource(R.string.back), onClick = onBack) {
-                    BackIcon(tint = HudColors.Text)
-                }
-                Text(
-                    text = stringResource(R.string.settings).uppercase(),
-                    color = HudColors.Text,
-                    fontWeight = FontWeight.Black,
-                    letterSpacing = 2.sp,
-                    maxLines = 1,
-                    softWrap = false,
-                    autoSize = TextAutoSize.StepBased(minFontSize = 14.sp, maxFontSize = 24.sp),
-                    modifier = Modifier.weight(1f).padding(start = 16.dp),
-                )
-            }
-            Box(Modifier.fillMaxWidth().height(1.dp).background(HudColors.Line))
-        }
+        SettingsHeader(title = stringResource(R.string.settings), onBack = onBack)
 
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(16.dp),
@@ -107,13 +89,16 @@ fun SettingsScreen(
                     .background(Brush.verticalGradient(listOf(HudColors.PanelTop, HudColors.PanelBottom)), ChamferShape(10.dp))
                     .border(1.dp, HudColors.Line, ChamferShape(10.dp))
                     .toggleable(value = keepScreenOn, role = Role.Switch, onValueChange = onKeepScreenOn)
-                    .padding(14.dp),
+                    .heightIn(min = 52.dp)
+                    .padding(horizontal = 14.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column(Modifier.weight(1f).padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(stringResource(R.string.keep_screen_on), color = HudColors.Text, fontSize = 16.sp)
-                    Text(stringResource(R.string.keep_screen_on_hint), color = HudColors.TextDim, fontSize = 13.sp)
-                }
+                Text(
+                    stringResource(R.string.keep_screen_on),
+                    color = HudColors.Text,
+                    fontSize = 16.sp,
+                    modifier = Modifier.weight(1f).padding(end = 12.dp),
+                )
                 Switch(checked = keepScreenOn, onCheckedChange = null)
             }
 
@@ -167,9 +152,40 @@ fun SettingsScreen(
                     onClick = onRescan,
                     modifier = Modifier.fillMaxWidth(),
                 )
+                HudButton(
+                    label = stringResource(R.string.add_titles),
+                    onClick = onAddTitles,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
             Text(stringResource(R.string.folder_hint), color = HudColors.TextDim, fontSize = 13.sp)
         }
+    }
+}
+
+/** Top bar of the settings pages: back button and title. */
+@Composable
+fun SettingsHeader(title: String, onBack: () -> Unit) {
+    Column(Modifier.fillMaxWidth().statusBarsPadding()) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            HudIconButton(description = stringResource(R.string.back), onClick = onBack) {
+                BackIcon(tint = HudColors.Text)
+            }
+            Text(
+                text = title.uppercase(),
+                color = HudColors.Text,
+                fontWeight = FontWeight.Black,
+                letterSpacing = 2.sp,
+                maxLines = 1,
+                softWrap = false,
+                autoSize = TextAutoSize.StepBased(minFontSize = 14.sp, maxFontSize = 24.sp),
+                modifier = Modifier.weight(1f).padding(start = 16.dp),
+            )
+        }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(HudColors.Line))
     }
 }
 

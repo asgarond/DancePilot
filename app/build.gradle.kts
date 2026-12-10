@@ -43,6 +43,7 @@ dependencies {
     ksp(libs.androidx.room.compiler)
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.session)
+    implementation(libs.jaudiotagger)
     testImplementation(libs.junit)
     implementation(libs.compose.ui)
     implementation(libs.compose.material3)
