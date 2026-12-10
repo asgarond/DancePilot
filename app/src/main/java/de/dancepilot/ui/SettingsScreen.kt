@@ -17,8 +17,10 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -31,17 +33,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.dancepilot.R
 import de.dancepilot.data.MusicFolder
 
-/** Settings: for now only the music folder (specification 3.1). */
+/** Settings: the screen switch and the music folder (specification 3.1). */
 @Composable
 fun SettingsScreen(
     folderUri: String?,
     scanState: ScanState,
+    keepScreenOn: Boolean,
+    onKeepScreenOn: (Boolean) -> Unit,
     onFolderPicked: (String) -> Unit,
     onRescan: () -> Unit,
     onBack: () -> Unit,
@@ -96,6 +101,22 @@ fun SettingsScreen(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .background(Brush.verticalGradient(listOf(HudColors.PanelTop, HudColors.PanelBottom)), ChamferShape(10.dp))
+                    .border(1.dp, HudColors.Line, ChamferShape(10.dp))
+                    .toggleable(value = keepScreenOn, role = Role.Switch, onValueChange = onKeepScreenOn)
+                    .padding(14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f).padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(stringResource(R.string.keep_screen_on), color = HudColors.Text, fontSize = 16.sp)
+                    Text(stringResource(R.string.keep_screen_on_hint), color = HudColors.TextDim, fontSize = 13.sp)
+                }
+                Switch(checked = keepScreenOn, onCheckedChange = null)
+            }
+
             Text(stringResource(R.string.music_folder_label).uppercase(), color = HudColors.Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
 
             Column(

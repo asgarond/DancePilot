@@ -1,6 +1,7 @@
 package de.dancepilot.data
 
 import android.content.Context
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -16,6 +17,7 @@ private val Context.settingsDataStore by preferencesDataStore(name = "settings")
 class SettingsStore(private val context: Context) {
     private val sourceTreeKey = stringPreferencesKey("source_tree_uri")
     private val playModeKey = stringPreferencesKey("play_mode")
+    private val keepScreenOnKey = booleanPreferencesKey("keep_screen_on")
 
     /** The `content://` tree URI chosen through the Storage Access Framework, or null. */
     val sourceTreeUri: Flow<String?> = context.settingsDataStore.data.map { it[sourceTreeKey] }
@@ -60,6 +62,13 @@ class SettingsStore(private val context: Context) {
     private fun sequenceNameKey(register: Int) = stringPreferencesKey("sequence_${register + 1}_name")
 
     private fun sequenceDancesKey(register: Int) = stringPreferencesKey("sequence_${register + 1}_dances")
+
+    /** Whether the screen stays on while music plays. Off by default. */
+    val keepScreenOn: Flow<Boolean> = context.settingsDataStore.data.map { it[keepScreenOnKey] ?: false }
+
+    suspend fun setKeepScreenOn(value: Boolean) {
+        context.settingsDataStore.edit { it[keepScreenOnKey] = value }
+    }
 
     suspend fun setSourceTreeUri(value: String) {
         context.settingsDataStore.edit { it[sourceTreeKey] = value }

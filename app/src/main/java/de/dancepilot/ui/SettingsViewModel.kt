@@ -37,6 +37,13 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     val folderUri: StateFlow<String?> =
         store.sourceTreeUri.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
+    val keepScreenOn: StateFlow<Boolean> =
+        store.keepScreenOn.stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    fun setKeepScreenOn(value: Boolean) {
+        viewModelScope.launch { store.setKeepScreenOn(value) }
+    }
+
     private val _scanState = MutableStateFlow<ScanState>(ScanState.Idle)
     val scanState: StateFlow<ScanState> = _scanState
 

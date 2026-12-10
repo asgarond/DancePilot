@@ -75,4 +75,6 @@
     <string name="delete">Löschen</string>
     <string name="delete_title">%1$s löschen?</string>
     <string name="delete_text">Der gespeicherte Inhalt und der Name werden entfernt.</string>
+    <string name="keep_screen_on">Bildschirm anlassen</string>
+    <string name="keep_screen_on_hint">Der Bildschirm bleibt an, solange Musik läuft.</string>
 </resources>

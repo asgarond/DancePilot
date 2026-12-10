@@ -6,10 +6,13 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.dancepilot.ui.DancePilotTheme
@@ -19,6 +22,8 @@ import de.dancepilot.ui.MainScreen
 import de.dancepilot.ui.PlayerViewModel
 import de.dancepilot.ui.SettingsScreen
 import de.dancepilot.ui.SettingsViewModel
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 /** Single activity. Two screens for now: the main screen with the three modes, and the settings. */
 class MainActivity : ComponentActivity() {
@@ -37,11 +42,26 @@ class MainActivity : ComponentActivity() {
                 val scanState by settings.scanState.collectAsStateWithLifecycle()
                 var showSettings by rememberSaveable { mutableStateOf(false) }
                 BackHandler(enabled = showSettings) { showSettings = false }
+
+                val keepScreenOn by settings.keepScreenOn.collectAsStateWithLifecycle()
+                // Only "is something playing", so the position updates do not redraw the whole app.
+                val playing by remember(player) {
+                    combine(player.state, player.previewId) { state, preview -> state.isPlaying || preview != null }
+                        .distinctUntilChanged()
+                }.collectAsStateWithLifecycle(false)
+                val view = LocalView.current
+                DisposableEffect(keepScreenOn && playing) {
+                    view.keepScreenOn = keepScreenOn && playing
+                    onDispose { view.keepScreenOn = false }
+                }
+
                 HudBackground {
                     if (showSettings) {
                         SettingsScreen(
                             folderUri = folderUri,
                             scanState = scanState,
+                            keepScreenOn = keepScreenOn,
+                            onKeepScreenOn = settings::setKeepScreenOn,
                             onFolderPicked = settings::setFolder,
                             onRescan = { folderUri?.let(settings::scan) },
                             onBack = { showSettings = false },
