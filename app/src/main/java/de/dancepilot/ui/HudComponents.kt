@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 
 /** Rectangle with two cut corners (top left and bottom right). */
@@ -140,6 +141,8 @@ fun HudButton(
                 color = HudColors.Text,
                 weight = FontWeight.Medium,
                 maxLines = maxLines,
+                // Small enough that two lines fit into the normal button height.
+                maxSp = 14f,
                 modifier = Modifier.weight(1f),
             )
         } else {
@@ -178,7 +181,8 @@ fun FitText(
     BoxWithConstraints(modifier) {
         val widthPx = constraints.maxWidth
         val words = text.split(' ').filter { it.isNotEmpty() }
-        fun style(size: Float) = base.merge(TextStyle(fontSize = size.sp, fontWeight = weight))
+        // Line height follows the font size; the theme's fixed one would make wrapped text far taller than needed.
+        fun style(size: Float) = base.merge(TextStyle(fontSize = size.sp, fontWeight = weight, lineHeight = 1.15.em))
         fun oneLineFits(size: Float) =
             measurer.measure(text, style(size), softWrap = false, maxLines = 1).size.width <= widthPx
         fun wordsFit(size: Float) = words.all {
