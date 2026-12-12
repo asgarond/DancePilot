@@ -115,16 +115,17 @@ fun HudButton(
     compact: Boolean = false,
     /** The orange triangle before the label; left out where room is short. */
     marker: Boolean = true,
+    minHeight: Dp = 52.dp,
 ) {
     val shape = ChamferShape(10.dp)
     Row(
         modifier
-            .heightIn(min = 52.dp)
+            .heightIn(min = minHeight)
             .clip(shape)
             .background(Brush.verticalGradient(listOf(HudColors.PanelTop, HudColors.PanelBottom)))
             .border(if (selected) 2.dp else 1.dp, if (selected) HudColors.Accent else HudColors.Line, shape)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = if (compact || !marker) 8.dp else 12.dp, vertical = 8.dp),
+            .padding(horizontal = if (compact || !marker) 8.dp else 12.dp, vertical = if (minHeight < 52.dp) 4.dp else 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (marker) {

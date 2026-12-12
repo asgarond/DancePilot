@@ -70,7 +70,8 @@ fun SequenceScreen(
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(RegisterGap)) {
             Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 RegisterName(name, onRename = { renaming = true })
-                if (state.unsaved) {
+                // On short phones the orange frame of "Speichern" says it alone; the line would cost a list entry.
+                if (state.unsaved && !LocalShortLayout.current) {
                     Text(stringResource(R.string.unsaved), color = HudColors.Warning, fontSize = 12.sp)
                 }
                 Box(Modifier.fillMaxWidth().weight(1f)) {
