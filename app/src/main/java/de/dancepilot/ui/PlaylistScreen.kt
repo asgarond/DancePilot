@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -77,9 +78,20 @@ fun PlaylistScreen(
                     if (playlist.isEmpty) {
                         Text(stringResource(R.string.playlist_empty), color = HudColors.TextDim, fontSize = 14.sp)
                     } else {
-                        LazyColumn(Modifier.fillMaxSize()) {
-                            itemsIndexed(playlist.trackIds) { index, id ->
+                        val listState = rememberLazyListState()
+                        val reorder = rememberReorderState(listState, playlist.trackIds)
+                        LazyColumn(
+                            Modifier.fillMaxSize().reorderable(
+                                reorder,
+                                onStart = { opened = null },
+                                onRemove = playlists::remove,
+                                onMove = playlists::move,
+                            ),
+                            state = listState,
+                        ) {
+                            itemsIndexed(reorder.order) { _, (index, id) ->
                                 PlaylistRow(
+                                    modifier = Modifier.reorderItem(reorder, index),
                                     track = tracks[id],
                                     opened = index == opened,
                                     first = index == 0,
@@ -152,8 +164,9 @@ private fun PlaylistRow(
     onUp: () -> Unit,
     onDown: () -> Unit,
     onRemove: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    Column {
+    Column(modifier) {
         Column(
             Modifier
                 .fillMaxWidth()

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
@@ -57,8 +58,18 @@ fun InstantScreen(
                 if (state.queue.isEmpty()) {
                     Text(stringResource(R.string.instant_empty), color = HudColors.TextDim, fontSize = 14.sp)
                 } else {
-                    LazyColumn(Modifier.fillMaxSize()) {
-                        itemsIndexed(state.queue) { index, entry ->
+                    val listState = rememberLazyListState()
+                    val reorder = rememberReorderState(listState, state.queue)
+                    LazyColumn(
+                        Modifier.fillMaxSize().reorderable(
+                            reorder,
+                            onStart = { opened = null },
+                            onRemove = player::remove,
+                            onMove = player::move,
+                        ),
+                        state = listState,
+                    ) {
+                        itemsIndexed(reorder.order) { _, (index, entry) ->
                             QueueRow(
                                 entry = entry,
                                 bpm = savedTempos[entry.trackId],
@@ -83,6 +94,7 @@ fun InstantScreen(
                                     player.remove(index)
                                     opened = null
                                 },
+                                modifier = Modifier.reorderItem(reorder, index),
                             )
                         }
                         item {
@@ -128,8 +140,9 @@ private fun QueueRow(
     onUp: () -> Unit,
     onDown: () -> Unit,
     onRemove: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    Column(Modifier.background(if (current) HudColors.Accent.copy(alpha = 0.18f) else HudColors.Background.copy(alpha = 0f))) {
+    Column(modifier.background(if (current) HudColors.Accent.copy(alpha = 0.18f) else HudColors.Background.copy(alpha = 0f))) {
         Column(
             Modifier
                 .fillMaxWidth()
