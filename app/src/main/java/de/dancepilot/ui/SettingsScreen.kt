@@ -2,6 +2,7 @@ package de.dancepilot.ui
 
 import android.app.Activity
 import android.content.Intent
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateContentSize
@@ -61,12 +62,21 @@ fun SettingsScreen(
     onFolderPicked: (String) -> Unit,
     onRescan: () -> Unit,
     onAddTitles: () -> Unit,
+    onTransfer: () -> Unit,
+    onExport: (Uri) -> Unit,
+    onImport: (Uri) -> Unit,
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
     var error by remember { mutableStateOf<String?>(null) }
     var folderOpen by rememberSaveable { mutableStateOf(false) }
     val errorTemplate = stringResource(R.string.folder_permission_failed)
+    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
+        uri?.let(onExport)
+    }
+    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        uri?.let(onImport)
+    }
 
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val data = result.data
@@ -194,6 +204,30 @@ fun SettingsScreen(
                 )
             }
             Text(stringResource(R.string.folder_hint), color = HudColors.TextDim, fontSize = 13.sp)
+
+            Text(
+                stringResource(R.string.transfer_section).uppercase(),
+                color = HudColors.Accent,
+                fontWeight = FontWeight.Bold,
+                fontSize = 13.sp,
+                modifier = Modifier.padding(top = 12.dp),
+            )
+            HudButton(
+                label = stringResource(R.string.transfer_bluetooth),
+                onClick = onTransfer,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            HudButton(
+                label = stringResource(R.string.transfer_export),
+                onClick = { exportLauncher.launch("DancePilot-Einstellungen.txt") },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            HudButton(
+                label = stringResource(R.string.transfer_import),
+                onClick = { importLauncher.launch(arrayOf("text/*", "application/octet-stream")) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Text(stringResource(R.string.transfer_hint), color = HudColors.TextDim, fontSize = 13.sp)
         }
     }
 }

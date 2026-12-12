@@ -126,6 +126,13 @@ interface TrackDao {
     @Query("SELECT COUNT(*) FROM tracks WHERE available = 1 AND danceCode IS NULL")
     fun observeWithoutDance(): Flow<Int>
 
+    /** Titles that carry something of the user's: a favourite flag, a saved tempo, or a place in a playlist. */
+    @Query("SELECT * FROM tracks WHERE isFavorite = 1 OR bpmSaved IS NOT NULL OR id IN (:playlistIds)")
+    suspend fun forExport(playlistIds: List<Long>): List<TrackEntity>
+
+    @Query("SELECT * FROM tracks WHERE available = 1")
+    suspend fun allAvailable(): List<TrackEntity>
+
     @Query("UPDATE tracks SET isFavorite = :favorite WHERE id = :id")
     suspend fun setFavorite(id: Long, favorite: Boolean)
 }
