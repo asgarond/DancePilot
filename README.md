@@ -91,6 +91,8 @@ built in; see [docs/UE_APK_ANALYSE.md](docs/UE_APK_ANALYSE.md).
 
 ## Licence
 
+Copyright (C) 2026 Demios Trading
+
 DancePilot is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
 License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later
 version. It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
