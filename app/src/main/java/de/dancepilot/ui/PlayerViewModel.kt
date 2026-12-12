@@ -29,6 +29,7 @@ import de.dancepilot.domain.PlayMode
 import de.dancepilot.domain.Waveform
 import de.dancepilot.domain.tempoRange
 import de.dancepilot.media.PlaybackService
+import de.dancepilot.media.TempoRenderersFactory
 import de.dancepilot.media.WaveformLoader
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -287,7 +288,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
             .setUsage(C.USAGE_MEDIA)
             .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
             .build()
-        val player = ExoPlayer.Builder(getApplication<Application>())
+        val player = ExoPlayer.Builder(getApplication<Application>(), TempoRenderersFactory(getApplication<Application>()))
             .setAudioAttributes(attributes, true)
             .setHandleAudioBecomingNoisy(true)
             .build()

@@ -7,6 +7,8 @@ plugins {
 android {
     namespace = "de.dancepilot"
     compileSdk = 37
+    // Rubber Band (tempo changes) is built with ndk-build, so no CMake is needed.
+    ndkVersion = "24.0.8215888"
 
     defaultConfig {
         applicationId = "de.dancepilot"
@@ -14,6 +16,15 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "0.1.0"
+        ndk {
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+        }
+    }
+
+    externalNativeBuild {
+        ndkBuild {
+            path = file("src/main/cpp/Android.mk")
+        }
     }
 
     compileOptions {

@@ -39,7 +39,7 @@ class PlaybackService : MediaSessionService() {
             .setUsage(C.USAGE_MEDIA)
             .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
             .build()
-        val player = ExoPlayer.Builder(this)
+        val player = ExoPlayer.Builder(this, TempoRenderersFactory(this))
             // Pauses or ducks for calls and other apps.
             .setAudioAttributes(attributes, true)
             // A lost Bluetooth speaker pauses the music instead of moving it to the phone speaker.
