@@ -205,14 +205,23 @@ fun OverwriteDialog(title: String, onConfirm: () -> Unit, onDismiss: () -> Unit)
 /** "Speichern" and "Start" under a register. Saving is highlighted while there are unsaved changes. */
 @Composable
 fun SaveStartButtons(unsaved: Boolean, onSave: () -> Unit, onStart: () -> Unit) {
+    // Lower on short phones, so the list above keeps more lines.
+    val height = if (LocalShortLayout.current) 42.dp else 52.dp
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         HudButton(
             label = stringResource(R.string.save),
             onClick = onSave,
             selected = unsaved,
             marker = false,
+            minHeight = height,
             modifier = Modifier.weight(1.3f),
         )
-        HudButton(label = stringResource(R.string.start), onClick = onStart, marker = false, modifier = Modifier.weight(1f))
+        HudButton(
+            label = stringResource(R.string.start),
+            onClick = onStart,
+            marker = false,
+            minHeight = height,
+            modifier = Modifier.weight(1f),
+        )
     }
 }

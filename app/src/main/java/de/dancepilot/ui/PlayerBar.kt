@@ -58,6 +58,8 @@ fun PlayerBar(player: PlayerViewModel, onTempo: () -> Unit, modifier: Modifier =
     val fraction = if (state.durationMs > 0) (state.positionMs.toFloat() / state.durationMs).coerceIn(0f, 1f) else 0f
 
     val big = if (side) 1.25f else 1f
+    // On short phones the bar gets lower, so the lists above keep more lines.
+    val short = LocalShortLayout.current && !side
     val outer = if (side) modifier.fillMaxHeight() else modifier.fillMaxWidth()
     Box(outer.background(HudColors.PanelBottom)) {
         // The line towards the content: above the bar in portrait, left of the column in landscape.
@@ -67,9 +69,9 @@ fun PlayerBar(player: PlayerViewModel, onTempo: () -> Unit, modifier: Modifier =
             Box(Modifier.fillMaxWidth().height(1.dp).background(HudColors.Line))
         }
         Column(
-            Modifier.padding(horizontal = if (side) 20.dp else 12.dp, vertical = if (side) 16.dp else 6.dp)
+            Modifier.padding(horizontal = if (side) 20.dp else 12.dp, vertical = if (side) 16.dp else if (short) 4.dp else 6.dp)
                 .then(if (side) Modifier.fillMaxHeight() else Modifier),
-            verticalArrangement = Arrangement.spacedBy(if (side) 14.dp else 4.dp),
+            verticalArrangement = Arrangement.spacedBy(if (side) 14.dp else if (short) 2.dp else 4.dp),
         ) {
             // In the side column the cover sits at the top; title, times, waveform and controls follow at the bottom edge.
             if (side) {
@@ -103,7 +105,7 @@ fun PlayerBar(player: PlayerViewModel, onTempo: () -> Unit, modifier: Modifier =
                 HudIconButton(
                     description = stringResource(R.string.tempo_change),
                     onClick = onTempo,
-                    modifier = Modifier.size(width = 56.dp, height = 40.dp),
+                    modifier = Modifier.size(width = 56.dp, height = if (short) 34.dp else 40.dp),
                 ) {
                     Text("+/−", color = HudColors.Text, fontWeight = FontWeight.Bold, fontSize = 17.sp, maxLines = 1, softWrap = false)
                 }
@@ -120,15 +122,19 @@ fun PlayerBar(player: PlayerViewModel, onTempo: () -> Unit, modifier: Modifier =
                 )
                 Text("-" + formatTime(remaining), color = HudColors.TextDim, fontSize = (13 * big).sp)
             }
-            WaveformView(waveform = waveform, fraction = fraction, onSeek = player::seekTo, height = if (side) 120.dp else 48.dp)
+            WaveformView(waveform = waveform, fraction = fraction, onSeek = player::seekTo, height = if (side) 120.dp else if (short) 34.dp else 48.dp)
             Row(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 // Larger targets in the side column, where there is room for them.
-                val button = if (side) Modifier.weight(1f).height(64.dp) else Modifier.weight(1f)
-                val glyph = if (side) 28.dp else 20.dp
+                val button = when {
+                    side -> Modifier.weight(1f).height(64.dp)
+                    short -> Modifier.weight(1f).height(40.dp)
+                    else -> Modifier.weight(1f)
+                }
+                val glyph = if (side) 28.dp else if (short) 18.dp else 20.dp
                 TransportButton(Transport.Previous, stringResource(R.string.player_previous), player::previous, button, glyph)
                 TransportButton(
                     if (state.isPlaying) Transport.Pause else Transport.Play,
@@ -145,7 +151,7 @@ fun PlayerBar(player: PlayerViewModel, onTempo: () -> Unit, modifier: Modifier =
                     PlayMode.STOP_AFTER -> R.drawable.ic_mode_stop to R.string.play_mode_stop
                 }
                 HudIconButton(description = stringResource(description), onClick = player::cyclePlayMode, modifier = button) {
-                    Icon(painterResource(icon), stringResource(description), tint = HudColors.Text, modifier = Modifier.size(if (side) 36.dp else 28.dp))
+                    Icon(painterResource(icon), stringResource(description), tint = HudColors.Text, modifier = Modifier.size(if (side) 36.dp else if (short) 24.dp else 28.dp))
                 }
             }
         }

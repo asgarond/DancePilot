@@ -93,7 +93,8 @@ fun MainScreen(folderUri: String?, library: LibraryViewModel, player: PlayerView
     BoxWithConstraints(Modifier.fillMaxSize().navigationBarsPadding()) {
         // Landscape on a tablet: the player becomes a column at the right instead of a bar at the bottom.
         val wide = maxWidth > maxHeight && maxWidth >= 720.dp
-        CompositionLocalProvider(LocalWideLayout provides wide) {
+        val short = !wide && maxHeight < 700.dp
+        CompositionLocalProvider(LocalWideLayout provides wide, LocalShortLayout provides short) {
             Column(Modifier.fillMaxSize()) {
                 HudTopBar(onSettings = onOpenSettings, speakerConnected = external.isNotEmpty(), onSpeakers = { speakersOpen = true })
                 @Composable

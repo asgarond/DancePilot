@@ -56,6 +56,9 @@ fun DanceColumns(
 /** True in the two-pane landscape layout of a tablet. */
 val LocalWideLayout = staticCompositionLocalOf { false }
 
+/** True on short phones (less than 700 dp of height for the app, like the Galaxy A8): the player gets lower. */
+val LocalShortLayout = staticCompositionLocalOf { false }
+
 /** One dance: its code and one line of counts below. A long press opens all titles of the dance. */
 @Composable
 fun DanceTile(
