@@ -114,4 +114,6 @@
     <string name="speakers_pairing">Wird gekoppelt …</string>
     <string name="speakers_not_connected">Nicht verbunden</string>
     <string name="speakers_tap_to_pair">Zum Koppeln antippen</string>
+    <string name="expand">Aufklappen</string>
+    <string name="collapse">Zuklappen</string>
 </resources>

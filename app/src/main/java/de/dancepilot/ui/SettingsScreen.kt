@@ -4,8 +4,11 @@ import android.app.Activity
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
@@ -28,10 +32,16 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -55,6 +65,7 @@ fun SettingsScreen(
 ) {
     val context = LocalContext.current
     var error by remember { mutableStateOf<String?>(null) }
+    var folderOpen by rememberSaveable { mutableStateOf(false) }
     val errorTemplate = stringResource(R.string.folder_permission_failed)
 
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -104,11 +115,23 @@ fun SettingsScreen(
 
             Text(stringResource(R.string.music_folder_label).uppercase(), color = HudColors.Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
 
+            // Folded to the folder path; a tap shows access and scan details.
             Column(
                 Modifier
                     .fillMaxWidth()
                     .background(Brush.verticalGradient(listOf(HudColors.PanelTop, HudColors.PanelBottom)), ChamferShape(10.dp))
                     .border(1.dp, HudColors.Line, ChamferShape(10.dp))
+                    .then(
+                        if (folderUri != null) {
+                            Modifier.clickable(
+                                role = Role.Button,
+                                onClickLabel = stringResource(if (folderOpen) R.string.collapse else R.string.expand),
+                            ) { folderOpen = !folderOpen }
+                        } else {
+                            Modifier
+                        },
+                    )
+                    .animateContentSize()
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
@@ -116,18 +139,30 @@ fun SettingsScreen(
                     Text(stringResource(R.string.setup_missing_folder), color = HudColors.Text, fontSize = 16.sp)
                 } else {
                     val info = remember(folderUri) { MusicFolder.describe(context, folderUri) }
-                    Text(info.displayPath, color = HudColors.Text, fontSize = 16.sp)
-                    val statusRes = when {
-                        info.canRead && info.canWrite -> R.string.folder_access_full
-                        info.canRead -> R.string.folder_access_read_only
-                        else -> R.string.folder_access_lost
+                    val accessOk = info.canRead && info.canWrite
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            info.displayPath,
+                            // A folder problem stays visible while folded.
+                            color = if (accessOk) HudColors.Text else HudColors.Warning,
+                            fontSize = 16.sp,
+                            modifier = Modifier.weight(1f).padding(end = 10.dp),
+                        )
+                        Chevron(open = folderOpen, tint = HudColors.TextDim)
                     }
-                    Text(
-                        stringResource(statusRes),
-                        color = if (info.canRead && info.canWrite) HudColors.TextDim else HudColors.Warning,
-                        fontSize = 13.sp,
-                    )
-                    ScanSummary(scanState)
+                    if (folderOpen) {
+                        val statusRes = when {
+                            accessOk -> R.string.folder_access_full
+                            info.canRead -> R.string.folder_access_read_only
+                            else -> R.string.folder_access_lost
+                        }
+                        Text(
+                            stringResource(statusRes),
+                            color = if (accessOk) HudColors.TextDim else HudColors.Warning,
+                            fontSize = 13.sp,
+                        )
+                        ScanSummary(scanState)
+                    }
                 }
             }
 
@@ -213,6 +248,21 @@ private fun ScanSummary(state: ScanState) {
             }
             if (r.otherAudioCount > 0) Line(stringResource(R.string.scan_other_audio, r.otherAudioCount), warn = false)
         }
+    }
+}
+
+/** Small arrow: down while folded, up while open. */
+@Composable
+private fun Chevron(open: Boolean, tint: Color) {
+    Canvas(Modifier.size(16.dp, 10.dp)) {
+        val top = if (open) size.height else 0f
+        val tip = if (open) 0f else size.height
+        val path = Path().apply {
+            moveTo(0f, top)
+            lineTo(size.width / 2f, tip)
+            lineTo(size.width, top)
+        }
+        drawPath(path, tint, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
 }
 
