@@ -27,8 +27,8 @@ Status 2026-12-12.
   decides between half and double tempo. A `TBPM` tag between 40 and 260 always wins over the measurement. The user
   chose to leave detection as it is (2026-12-12).
 - **Tags are only read**, never written to existing files: favourites and tempos live in the app's database and are
-  lost when the app is uninstalled, unless exported first ("Als Datei speichern"). The saved tempo is not written to
-  `TBPM`.
+  lost when the app is uninstalled, unless exported first ("Als Datei speichern"). By decision (2026-12-12) the saved
+  tempo is not written to `TBPM`.
 - **Matching titles between devices** uses dance, title and artist. Titles with different tags on the two devices are
   reported as "not found"; two files with the same dance, title and artist get the same settings.
 - **Cover** is only shown in the tablet layout and only if the file has an embedded picture.
