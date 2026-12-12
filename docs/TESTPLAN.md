@@ -1,10 +1,10 @@
 # Test plan and results
 
-Status 2026-12-12, main at `dec614f`.
+Status 2026-12-12, main at `d088d17`.
 
 ## Unit tests
 
-`./gradlew testDebugUnitTest` — 48 tests, all green on 2026-12-12.
+`./gradlew testDebugUnitTest` — 52 tests, all green on 2026-12-12.
 
 | Class | Tests | Covers |
 |---|---|---|
@@ -12,6 +12,7 @@ Status 2026-12-12, main at `dec614f`.
 | `SettingsTransferTest` | 8 | bundle round trip (tabs, backslashes, gzip), foreign text rejected, title key, import "all" and "only unadjusted", missing titles |
 | `SavedQueueTest` | 6 | queue round trip, broken text, index clamping, titles whose files are gone |
 | `Id3ReaderTest` | 5 | title/artist/album/genre/BPM, unknown frames skipped, numeric genre codes, no ID3v2, truncated tag |
+| `EndlessShuffleTest` | 4 | fast and slow take turns, no dance twice in a row, every dance of a group before a repeat, one group or one dance only |
 | `FavoritePickerTest` | 4 | no favourites, every favourite before repeating, single favourite, no direct repeat |
 | `LoudnessCollectorTest` | 4 | average per slice and channel, single peaks, values in range; play mode button cycle |
 | `TrackNameTest` | 4 | library naming scheme, downloads as "artist - title", names without separator, names the SD card accepts |
@@ -39,11 +40,14 @@ user or on a screenshot.
 | Queue restore after force-stop | OK (A53) |
 | Drag to move, slide left to remove (queue, playlist) | OK |
 | Galaxy A8 (Android 9, about 320 × 600 dp): lower player on short screens, plain ▶, "Downloads" label, plurals | OK (screenshots over adb) |
+| Settings transfer as a file: export, import "all" (a removed favourite came back) | OK (A53) |
+| Endless shuffle: 3-second hold, fast/slow in turn, refill on skipping, ending by holding | OK (A53, Tab) |
 | "Zuordnung ändern": Slow Waltz → Rumba → Slow Waltz with a real title | OK (A53): name, folder and genre restored, audio bit-identical to a backup |
 
 ## Open
 
-- Settings transfer as a file (export/import) on a device.
+- Import from a file with "only unadjusted titles" and with tempo values.
+- Endless shuffle over a long time with the screen off (queue trimming).
 - Transfer in the other direction and with a large library (many playlists, several hundred titles).
 - Transfer to a device on Android 11 or older (location permission path).
 - Layout on the Galaxy A3 (360×640 dp).
