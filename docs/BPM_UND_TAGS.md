@@ -61,9 +61,16 @@ Each range spans less than a factor of two, so half and double tempo cannot be c
 
 ## What is written to files
 
-- **Existing files in the music folder are never changed.** Favourites, measured and saved tempos live in the database
-  only; the transfer to another device carries favourites and saved tempos, the other device measures on its own (see
-  [ARCHITEKTUR.md](ARCHITEKTUR.md)).
+- **Existing files in the music folder are changed only by "Zuordnung ändern".** Favourites, measured and saved tempos
+  live in the database only; the transfer to another device carries favourites and saved tempos, the other device
+  measures on its own (see [ARCHITEKTUR.md](ARCHITEKTUR.md)).
+- **"Zuordnung ändern"** (settings) files a title under another dance, after a confirmation: `TrackReassigner` copies
+  the file, rewrites **only the genre** (`TagFile.writeGenre`, with the word the library uses for the new dance),
+  writes it into that dance's folder (the same lookup as "Titel hinzufügen"; a name in the scheme
+  `Dance - Title - Artist.ext` gets the new dance word, other names stay), updates the database row in place (same id,
+  so favourite, saved tempo and playlists stay) and only then deletes the old file. If the delete fails, the app says
+  the old file is still there. A measured tempo outside the new dance's range is measured again. The audio data stays
+  bit-identical; jaudiotagger may reorder the tag frames.
 - **"Titel hinzufügen"** works on a copy of the picked file: it writes title, artist, album ("Tanzmusik") and genre
   (the word the library already uses for that dance, e.g. "Walzer") with jaudiotagger, then creates
   `Dance - Title - Artist.ext` in the folder of that dance (or a new folder named after it). The original stays

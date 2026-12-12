@@ -26,9 +26,12 @@ Status 2026-12-12.
 - **BPM detection** can miss on titles with a weak beat or an unusual tempo for their dance; the range of the dance
   decides between half and double tempo. A `TBPM` tag between 40 and 260 always wins over the measurement. The user
   chose to leave detection as it is (2026-12-12).
-- **Tags are only read**, never written to existing files: favourites and tempos live in the app's database and are
-  lost when the app is uninstalled, unless exported first ("Als Datei speichern"). By decision (2026-12-12) the saved
-  tempo is not written to `TBPM`.
+- **Tags are only read**, except the genre when "Zuordnung ändern" moves a title to another dance. Favourites and tempos
+  live in the app's database and are lost when the app is uninstalled, unless exported first ("Als Datei speichern").
+  By decision (2026-12-12) the saved tempo is not written to `TBPM`.
+- **"Zuordnung ändern" needs write access** to the music folder (granted when the folder is chosen). On another device
+  with its own copy of the music, the file there keeps its old dance until it is changed there too; the settings
+  transfer then reports such titles as "not found", because the dance is part of the match.
 - **Matching titles between devices** uses dance, title and artist. Titles with different tags on the two devices are
   reported as "not found"; two files with the same dance, title and artist get the same settings.
 - **Cover** is only shown in the tablet layout and only if the file has an embedded picture.
