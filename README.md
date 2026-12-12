@@ -89,8 +89,16 @@ built in; see [docs/UE_APK_ANALYSE.md](docs/UE_APK_ANALYSE.md).
 - [docs/UE_APK_ANALYSE.md](docs/UE_APK_ANALYSE.md): analysis of the Ultimate Ears app
 - [Tanzzirkel_Android_App_Claude_Code_Spezifikation.md](Tanzzirkel_Android_App_Claude_Code_Spezifikation.md): the original specification
 
-## Licences
+## Licence
 
-Rubber Band Library: GPL v2 or later (or a commercial licence from Breakfast Quay). Using it makes the app as a whole
-subject to the GPL unless a commercial licence is bought. Further libraries: AndroidX / Jetpack Compose, Media3, Room,
-DataStore (Apache 2.0), jaudiotagger (LGPL).
+DancePilot is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
+License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later
+version. It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
+warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See [LICENSE](LICENSE) for the full text.
+
+Why the GPL: the tempo stage uses the Rubber Band Library, which is licensed under the GPL v2 or later. The app is
+therefore given away free and with its source code (decision 2026-12-12); version 3 is used because the Apache 2.0
+libraries below are compatible with GPL v3 only.
+
+Libraries used: Rubber Band Library (GPL v2+), AndroidX / Jetpack Compose, Media3, Room, DataStore (Apache 2.0),
+jaudiotagger (LGPL). Whoever receives the app must be able to get its source code as well.

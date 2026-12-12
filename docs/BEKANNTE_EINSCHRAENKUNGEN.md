@@ -36,5 +36,6 @@ Status 2026-12-12.
 
 ## Licence
 
-The Rubber Band Library is GPL v2+ unless a commercial licence is bought; a published app has to follow from that
-(source under GPL, or buy the licence).
+The Rubber Band Library is GPL v2+. The user decided (2026-12-12) to give the app away free under the GPL v3 or later
+(see [LICENSE](../LICENSE)); whoever receives the app must also be able to get the source code. No commercial Rubber
+Band licence is needed for that. Selling the app with closed source would need one.
