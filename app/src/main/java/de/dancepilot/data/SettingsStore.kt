@@ -3,12 +3,16 @@ package de.dancepilot.data
 import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import de.dancepilot.domain.DanceSequence
 import de.dancepilot.domain.PlayMode
 import de.dancepilot.domain.Playlist
+import de.dancepilot.domain.SavedQueue
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 private val Context.settingsDataStore by preferencesDataStore(name = "settings")
@@ -68,6 +72,24 @@ class SettingsStore(private val context: Context) {
 
     suspend fun setKeepScreenOn(value: Boolean) {
         context.settingsDataStore.edit { it[keepScreenOnKey] = value }
+    }
+
+    private val queueKey = stringPreferencesKey("queue_entries")
+    private val queueIndexKey = intPreferencesKey("queue_index")
+    private val queuePositionKey = longPreferencesKey("queue_position")
+
+    /** The playing queue as it was when the app was last used. */
+    suspend fun savedQueue(): SavedQueue {
+        val prefs = context.settingsDataStore.data.first()
+        return SavedQueue.decode(prefs[queueKey], prefs[queueIndexKey], prefs[queuePositionKey])
+    }
+
+    suspend fun setSavedQueue(value: SavedQueue) {
+        context.settingsDataStore.edit {
+            it[queueKey] = value.encodeEntries()
+            it[queueIndexKey] = value.index
+            it[queuePositionKey] = value.positionMs
+        }
     }
 
     suspend fun setSourceTreeUri(value: String) {
