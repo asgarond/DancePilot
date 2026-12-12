@@ -12,3 +12,13 @@ local.properties
 *.iml
 *.jks
 *.keystore
+
+# Third-party decompiled material
+analysis/*_jadx/
+analysis/*_manifest/
+analysis/_work/
+analysis/
+build*.log
+
+# Third-party design reference screenshots (not ours)
+docs/Designs/

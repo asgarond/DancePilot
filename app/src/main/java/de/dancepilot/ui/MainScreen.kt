@@ -1,0 +1,160 @@
+package de.dancepilot.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import de.dancepilot.R
+import de.dancepilot.domain.DanceType
+
+/** Top bar: app title on the left; speaker and settings buttons on the right. */
+@Composable
+fun HudTopBar(onSettings: () -> Unit, speakerConnected: Boolean, onSpeakers: () -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier.fillMaxWidth().statusBarsPadding()) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = buildAnnotatedString {
+                    withStyle(SpanStyle(color = HudColors.Text)) { append("DANCE") }
+                    withStyle(SpanStyle(color = HudColors.Accent)) { append("PILOT") }
+                },
+                fontWeight = FontWeight.Black,
+                letterSpacing = 2.sp,
+                maxLines = 1,
+                softWrap = false,
+                autoSize = TextAutoSize.StepBased(minFontSize = 14.sp, maxFontSize = 26.sp),
+                modifier = Modifier.weight(1f).padding(end = 12.dp),
+            )
+            // Blue while the music goes to an external speaker, grey on the device's own speaker.
+            HudIconButton(description = stringResource(R.string.speakers_button), onClick = onSpeakers) {
+                SpeakerIcon(tint = if (speakerConnected) HudColors.Connected else HudColors.TextDim)
+            }
+            Spacer(Modifier.width(8.dp))
+            HudIconButton(description = stringResource(R.string.settings), onClick = onSettings) {
+                GearIcon(tint = HudColors.Text)
+            }
+        }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(HudColors.Line))
+    }
+}
+
+/** Main screen with the three playback modes. */
+@Composable
+fun MainScreen(folderUri: String?, library: LibraryViewModel, player: PlayerViewModel, onOpenSettings: () -> Unit) {
+    val sequences: SequenceViewModel = viewModel()
+    val playlists: PlaylistViewModel = viewModel()
+    var mode by rememberSaveable { mutableIntStateOf(0) }
+    // Code of the dance whose titles cover the content area, or null.
+    var titlesFor by rememberSaveable { mutableStateOf<String?>(null) }
+    val titlesDance = DanceType.fromCode(titlesFor)
+    BackHandler(enabled = titlesDance != null) { titlesFor = null }
+    var tempoOpen by rememberSaveable { mutableStateOf(false) }
+    val speakers: SpeakerViewModel = viewModel()
+    val external by speakers.external.collectAsStateWithLifecycle()
+    var speakersOpen by rememberSaveable { mutableStateOf(false) }
+    if (speakersOpen) SpeakerDialog(speakers, onDismiss = { speakersOpen = false })
+    val titles = listOf(R.string.mode_instant, R.string.mode_sequence, R.string.mode_playlist)
+    Column(Modifier.fillMaxSize().navigationBarsPadding()) {
+        HudTopBar(onSettings = onOpenSettings, speakerConnected = external.isNotEmpty(), onSpeakers = { speakersOpen = true })
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            titles.forEachIndexed { index, title ->
+                HudButton(
+                    label = stringResource(title),
+                    onClick = {
+                        mode = index
+                        titlesFor = null
+                    },
+                    selected = mode == index,
+                    maxLines = 2,
+                    compact = true,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+        Box(Modifier.fillMaxWidth().weight(1f)) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (folderUri == null) {
+                Text(stringResource(R.string.setup_missing_folder), color = HudColors.Text, fontSize = 16.sp)
+                HudButton(
+                    label = stringResource(R.string.open_settings),
+                    onClick = onOpenSettings,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            } else if (titlesDance != null) {
+                DanceTitlesScreen(
+                    dance = titlesDance,
+                    library = library,
+                    player = player,
+                    onBack = { titlesFor = null },
+                    playlist = if (mode == 2) playlists else null,
+                    modifier = Modifier.padding(bottom = 8.dp),
+                )
+            } else if (mode == 0) {
+                InstantScreen(
+                    player = player,
+                    library = library,
+                    onShowTitles = { titlesFor = it.code },
+                    modifier = Modifier.padding(bottom = 8.dp),
+                )
+            } else if (mode == 1) {
+                SequenceScreen(
+                    sequences = sequences,
+                    player = player,
+                    library = library,
+                    onShowTitles = { titlesFor = it.code },
+                    // The chosen titles show up in the list of the first tab.
+                    onStarted = { mode = 0 },
+                    modifier = Modifier.padding(bottom = 8.dp),
+                )
+            } else if (mode == 2) {
+                PlaylistScreen(
+                    playlists = playlists,
+                    player = player,
+                    library = library,
+                    onShowTitles = { titlesFor = it.code },
+                    onStarted = { mode = 0 },
+                    modifier = Modifier.padding(bottom = 8.dp),
+                )
+            }
+        }
+        // Lies over the list and the tiles; the player below stays usable.
+        if (tempoOpen) TempoPopup(player, onClose = { tempoOpen = false })
+        }
+        PlayerBar(player, onTempo = { tempoOpen = true })
+    }
+}
