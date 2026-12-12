@@ -68,4 +68,4 @@ Each range spans less than a factor of two, so half and double tempo cannot be c
   (the word the library already uses for that dance, e.g. "Walzer") with jaudiotagger, then creates
   `Dance - Title - Artist.ext` in the folder of that dance (or a new folder named after it). The original stays
   untouched; other tags of the copy stay as they were.
-- The saved tempo is not written into `TBPM` (open, see [BEKANNTE_EINSCHRAENKUNGEN.md](BEKANNTE_EINSCHRAENKUNGEN.md)).
+- The saved tempo is not written into `TBPM`, by the user's decision (2026-12-12): the music files stay as they are.
