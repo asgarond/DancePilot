@@ -1,18 +1,30 @@
 package de.dancepilot
 
+import android.bluetooth.BluetoothAdapter
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.dancepilot.ui.AddTitlesScreen
@@ -24,6 +36,11 @@ import de.dancepilot.ui.MainScreen
 import de.dancepilot.ui.PlayerViewModel
 import de.dancepilot.ui.SettingsScreen
 import de.dancepilot.ui.SettingsViewModel
+import de.dancepilot.ui.TransferDialogs
+import de.dancepilot.ui.TransferScreen
+import de.dancepilot.ui.TransferViewModel
+import de.dancepilot.media.SettingsLink
+import de.dancepilot.media.SettingsReceiver
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 
@@ -44,10 +61,17 @@ class MainActivity : ComponentActivity() {
                 val scanState by settings.scanState.collectAsStateWithLifecycle()
                 var showSettings by rememberSaveable { mutableStateOf(false) }
                 var addingTitles by rememberSaveable { mutableStateOf(false) }
+                var transferring by rememberSaveable { mutableStateOf(false) }
                 val newTitles: AddTitlesViewModel = viewModel()
+                val transfer: TransferViewModel = viewModel()
                 BackHandler(enabled = showSettings) {
-                    if (addingTitles) addingTitles = false else showSettings = false
+                    when {
+                        transferring -> transferring = false
+                        addingTitles -> addingTitles = false
+                        else -> showSettings = false
+                    }
                 }
+                ReceiveSettings()
 
                 val keepScreenOn by settings.keepScreenOn.collectAsStateWithLifecycle()
                 // Only "is something playing", so the position updates do not redraw the whole app.
@@ -63,7 +87,9 @@ class MainActivity : ComponentActivity() {
 
                 HudBackground {
                     val folder = folderUri
-                    if (showSettings && addingTitles && folder != null) {
+                    if (showSettings && transferring) {
+                        TransferScreen(transfer = transfer, onBack = { transferring = false })
+                    } else if (showSettings && addingTitles && folder != null) {
                         AddTitlesScreen(
                             treeUri = folder,
                             titles = newTitles,
@@ -79,6 +105,9 @@ class MainActivity : ComponentActivity() {
                             onFolderPicked = settings::setFolder,
                             onRescan = { folderUri?.let(settings::scan) },
                             onAddTitles = { addingTitles = true },
+                            onTransfer = { transferring = true },
+                            onExport = transfer::exportTo,
+                            onImport = { transfer.importFrom(it) },
                             onBack = { showSettings = false },
                         )
                     } else {
@@ -89,8 +118,49 @@ class MainActivity : ComponentActivity() {
                             onOpenSettings = { showSettings = true },
                         )
                     }
+                    TransferDialogs(transfer)
                 }
             }
         }
+    }
+}
+
+/**
+ * While the app is open, it can receive settings from another device. Bluetooth access is asked for once per start
+ * when it is missing; the receiver runs whenever access is there and Bluetooth is on.
+ */
+@Composable
+private fun ReceiveSettings() {
+    val context = LocalContext.current
+    val receiver = remember { SettingsReceiver(context.applicationContext) }
+    var granted by remember { mutableStateOf(SettingsLink.hasPermissions(context)) }
+    var asked by rememberSaveable { mutableStateOf(false) }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        granted = SettingsLink.hasPermissions(context)
+    }
+    LaunchedEffect(Unit) {
+        if (!granted && !asked) {
+            asked = true
+            ask.launch(SettingsLink.PERMISSIONS)
+        }
+    }
+    // Bluetooth switched on or off while the app is open.
+    DisposableEffect(Unit) {
+        val filter = IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED)
+        val listener = object : BroadcastReceiver() {
+            override fun onReceive(c: Context, intent: Intent) {
+                when (intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, -1)) {
+                    BluetoothAdapter.STATE_ON -> receiver.start()
+                    BluetoothAdapter.STATE_OFF -> receiver.stop()
+                }
+            }
+        }
+        ContextCompat.registerReceiver(context, listener, filter, ContextCompat.RECEIVER_EXPORTED)
+        onDispose { context.unregisterReceiver(listener) }
+    }
+    LifecycleResumeEffect(granted) {
+        granted = SettingsLink.hasPermissions(context)
+        receiver.start()
+        onPauseOrDispose { receiver.stop() }
     }
 }
