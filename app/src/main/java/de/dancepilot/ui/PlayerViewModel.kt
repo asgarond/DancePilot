@@ -93,6 +93,10 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
     val playMode: StateFlow<PlayMode> = settings.playMode
         .stateIn(viewModelScope, SharingStarted.Eagerly, PlayMode.PLAY_ALL)
 
+    /** The endless shuffle is on (fast and slow dances in turn, filled up by the playback service). */
+    val endless: StateFlow<Boolean> = settings.endless
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
     private val waveforms = WaveformLoader(application)
 
     // A second player only for listening to a title, so the queue stays as it is (specification 7.1).
@@ -200,6 +204,17 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         )
     }
 
+    /** Starts the endless shuffle with a new queue; the playback service picks the titles and starts playing. */
+    fun startEndless() {
+        stopPreview()
+        viewModelScope.launch { settings.setEndless(true) }
+    }
+
+    /** Ends the endless shuffle; the titles already queued stay and play on. */
+    fun stopEndless() {
+        viewModelScope.launch { settings.setEndless(false) }
+    }
+
     /** Appends a random favourite of [dance] to the queue. Does not start playing by itself. */
     fun addDance(dance: DanceType) {
         viewModelScope.launch {
@@ -245,6 +260,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
                     track.toMediaItem(dance, readDuration(track.uri))
                 }
                 stopPreview()
+                settings.setEndless(false)
                 player.setMediaItems(items)
                 player.prepare()
                 player.play()
@@ -264,6 +280,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
                 }
                 if (items.isEmpty()) return@withLock
                 stopPreview()
+                settings.setEndless(false)
                 player.setMediaItems(items)
                 player.prepare()
                 player.play()
@@ -393,9 +410,13 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun clear() {
-        val player = controller ?: return
-        player.pause()
-        player.clearMediaItems()
+        viewModelScope.launch {
+            // First off, so the playback service does not fill the empty queue again.
+            settings.setEndless(false)
+            val player = controller ?: return@launch
+            player.pause()
+            player.clearMediaItems()
+        }
     }
 
     /** Lets the current track be heard at [bpm] without saving it. */

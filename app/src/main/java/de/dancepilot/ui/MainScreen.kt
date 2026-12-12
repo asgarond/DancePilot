@@ -21,13 +21,27 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -90,6 +104,9 @@ fun MainScreen(folderUri: String?, library: LibraryViewModel, player: PlayerView
     var speakersOpen by rememberSaveable { mutableStateOf(false) }
     if (speakersOpen) SpeakerDialog(speakers, onDismiss = { speakersOpen = false })
     val titles = listOf(R.string.mode_instant, R.string.mode_sequence, R.string.mode_playlist)
+    val endless by player.endless.collectAsStateWithLifecycle()
+    val hold = remember { Animatable(0f) }
+    val haptic = LocalHapticFeedback.current
     BoxWithConstraints(Modifier.fillMaxSize().navigationBarsPadding()) {
         // Landscape on a tablet: the player becomes a column at the right instead of a bar at the bottom.
         val wide = maxWidth > maxHeight && maxWidth >= 720.dp
@@ -104,7 +121,11 @@ fun MainScreen(folderUri: String?, library: LibraryViewModel, player: PlayerView
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         titles.forEachIndexed { index, title ->
+                            // Holding "Sofort Tanzen" while it is chosen fills it in 3 s and starts the endless
+                            // shuffle; while that runs the button stays full and holding empties it to stop.
+                            val holdable = index == 0 && mode == 0
                             HudButton(
+                                fill = if (index == 0 && endless) 1f - hold.value else if (index == 0) hold.value else 0f,
                                 label = stringResource(title),
                                 onClick = {
                                     mode = index
@@ -113,7 +134,12 @@ fun MainScreen(folderUri: String?, library: LibraryViewModel, player: PlayerView
                                 selected = mode == index,
                                 maxLines = 2,
                                 compact = true,
-                                modifier = Modifier.weight(1f),
+                                modifier = Modifier.weight(1f).then(
+                                    if (holdable) Modifier.holdToTrigger(hold, HOLD_MILLIS) {
+                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        if (endless) player.stopEndless() else player.startEndless()
+                                    } else Modifier,
+                                ),
                             )
                         }
                     }
@@ -176,6 +202,36 @@ fun MainScreen(folderUri: String?, library: LibraryViewModel, player: PlayerView
                     ModesAndContent()
                     PlayerBar(player, onTempo = { tempoOpen = true })
                 }
+            }
+        }
+    }
+}
+
+private const val HOLD_MILLIS = 3_000
+
+/**
+ * Runs [onHeld] when the element is held for [millis]; [fill] grows from 0 to 1 meanwhile and falls back on an earlier
+ * release. Only watches the touch, so a normal tap still reaches the element.
+ */
+@Composable
+private fun Modifier.holdToTrigger(fill: Animatable<Float, AnimationVector1D>, millis: Int, onHeld: () -> Unit): Modifier {
+    val scope = rememberCoroutineScope()
+    val action by rememberUpdatedState(onHeld)
+    return pointerInput(Unit) {
+        awaitEachGesture {
+            awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            val job = scope.launch {
+                fill.snapTo(0f)
+                fill.animateTo(1f, tween(millis, easing = LinearEasing))
+                action()
+                fill.snapTo(0f)
+            }
+            do {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+            } while (event.changes.any { it.pressed })
+            if (job.isActive) {
+                job.cancel()
+                scope.launch { fill.animateTo(0f, tween(200)) }
             }
         }
     }

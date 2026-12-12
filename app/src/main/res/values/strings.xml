@@ -54,7 +54,7 @@
     </plurals>
     <string name="scan_reading_tags">Tags werden gelesen: %1$d von %2$d.</string>
     <string name="scan_failed">Der Ordner konnte nicht gelesen werden. Bitte neu auswählen.</string>
-    <string name="instant_empty">Tippe rechts die Tänze in der gewünschten Reihenfolge an. Zu jedem Tanz wird ein zufälliger Favorit gewählt. Langes Drücken zeigt alle Titel eines Tanzes.</string>
+    <string name="instant_empty">Tippe rechts die Tänze in der gewünschten Reihenfolge an. Zu jedem Tanz wird ein zufälliger Favorit gewählt. Langes Drücken zeigt alle Titel eines Tanzes. „Sofort Tanzen“ 3 Sekunden halten startet Zufall ohne Ende.</string>
     <string name="instant_clear">Liste leeren</string>
     <string name="instant_remove">Aus der Liste entfernen</string>
     <string name="instant_up">Nach oben</string>

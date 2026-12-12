@@ -1,6 +1,8 @@
 package de.dancepilot.media
 
+import android.media.MediaMetadataRetriever
 import androidx.annotation.OptIn
+import androidx.core.net.toUri
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -14,6 +16,8 @@ import com.google.common.util.concurrent.ListenableFuture
 import de.dancepilot.data.AppDatabase
 import de.dancepilot.data.SettingsStore
 import de.dancepilot.domain.DanceType
+import de.dancepilot.domain.EndlessShuffle
+import de.dancepilot.domain.FavoritePicker
 import de.dancepilot.domain.PlayMode
 import de.dancepilot.domain.SavedQueue
 import kotlinx.coroutines.CoroutineScope
@@ -24,10 +28,13 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -77,6 +84,7 @@ class PlaybackService : MediaSessionService() {
         }
 
         restoreQueue(player)
+        runEndless(player)
 
         scope.launch(Dispatchers.Main) {
             SettingsStore(applicationContext).playMode.collect { mode ->
@@ -147,6 +155,71 @@ class PlaybackService : MediaSessionService() {
         }
     }
 
+    /**
+     * The endless shuffle: while it is on, the queue always has [AHEAD] titles after the current one, a random favourite
+     * each, dances chosen by [EndlessShuffle]. Switching it on replaces the queue and starts playing; titles played
+     * long ago are dropped so the queue does not grow without end. It lives here, not in the screen, so it goes on
+     * with the screen off or the app closed.
+     */
+    private fun runEndless(player: ExoPlayer) {
+        val store = SettingsStore(applicationContext)
+        val tracks = AppDatabase.get(this).tracks()
+        val lock = Mutex()
+
+        suspend fun topUp(fresh: Boolean) = lock.withLock {
+            // Read again here: "Liste leeren" switches it off just before it empties the queue.
+            if (!store.endless.first()) return@withLock
+            if (fresh) player.clearMediaItems()
+            val played = player.currentMediaItemIndex - KEEP_PLAYED
+            if (played > 0) player.removeMediaItems(0, played)
+            val favorites = withContext(Dispatchers.IO) {
+                DanceType.entries.associateWith { tracks.favoritesByDance(it.code) }.filterValues { it.isNotEmpty() }
+            }
+            while (player.mediaItemCount - player.currentMediaItemIndex - 1 < AHEAD) {
+                val items = List(player.mediaItemCount) { player.getMediaItemAt(it) }
+                val dance = EndlessShuffle.next(items.map { DanceType.fromCode(QueueItems.danceCode(it)) }, favorites.keys)
+                    ?: break
+                val pool = favorites.getValue(dance)
+                val id = FavoritePicker.pick(pool.map { it.id }, items.mapNotNull { it.mediaId.toLongOrNull() }) ?: break
+                val track = pool.first { it.id == id }
+                player.addMediaItem(QueueItems.build(track, dance, withContext(Dispatchers.IO) { readDuration(track.uri) }))
+            }
+            if (fresh && player.mediaItemCount > 0) {
+                player.prepare()
+                player.play()
+            }
+        }
+
+        scope.launch(Dispatchers.Main) {
+            var before: Boolean? = null
+            store.endless.distinctUntilChanged().collect { on ->
+                // Switched on just now: a new queue. Already on at start: only keep the restored queue going.
+                if (on) topUp(fresh = before == false)
+                before = on
+            }
+        }
+        player.addListener(object : Player.Listener {
+            override fun onEvents(player: Player, events: Player.Events) {
+                if (events.containsAny(Player.EVENT_TIMELINE_CHANGED, Player.EVENT_MEDIA_ITEM_TRANSITION)) {
+                    scope.launch(Dispatchers.Main) { topUp(fresh = false) }
+                }
+            }
+        })
+    }
+
+    /** Length of the file, for the queue before the player has opened it. */
+    private fun readDuration(uri: String): Long? {
+        val retriever = MediaMetadataRetriever()
+        return try {
+            retriever.setDataSource(this, uri.toUri())
+            retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull()
+        } catch (_: RuntimeException) {
+            null
+        } finally {
+            retriever.release()
+        }
+    }
+
     override fun onDestroy() {
         // The last place, written before the player goes away.
         session?.player?.let { player ->
@@ -167,6 +240,14 @@ class PlaybackService : MediaSessionService() {
         }
         session = null
         super.onDestroy()
+    }
+
+    private companion object {
+        /** Titles kept waiting after the current one in the endless shuffle. */
+        const val AHEAD = 2
+
+        /** Titles kept before the current one, so "back" still works. */
+        const val KEEP_PLAYED = 10
     }
 
     /** Items sent by a controller arrive without their file address; it travels in the request metadata. */
