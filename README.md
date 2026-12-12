@@ -76,6 +76,9 @@ built in; see [docs/UE_APK_ANALYSE.md](docs/UE_APK_ANALYSE.md).
 ### Settings
 - Music folder (tap the box for details), "Ordner neu prüfen", "Titel hinzufügen" (copies picked files into the folder
   of their dance and tags them).
+- "Zuordnung ändern": files a title under another dance. A dance tile lists its titles; ↻ asks for the new dance and,
+  after a confirmation, rewrites the genre tag and moves the file into the folder of that dance. Favourite, tempo and
+  playlists stay.
 - Keep the screen on while music plays.
 - "Daten übertragen": tempos, favourites, sequences and playlists to another device, by Bluetooth (the other device has
   DancePilot open and is asked: decline / take all / only titles not adjusted there) or as a text file.

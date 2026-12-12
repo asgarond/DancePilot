@@ -1,6 +1,6 @@
 # Test plan and results
 
-Status 2026-12-12, main at `bd18ae9` plus documentation.
+Status 2026-12-12, main at `dec614f`.
 
 ## Unit tests
 
@@ -38,13 +38,16 @@ user or on a screenshot.
 | Settings transfer by Bluetooth A53 → Tab | OK (after fixing the 512-byte write limit) |
 | Queue restore after force-stop | OK (A53) |
 | Drag to move, slide left to remove (queue, playlist) | OK |
+| Galaxy A8 (Android 9, about 320 × 600 dp): lower player on short screens, plain ▶, "Downloads" label, plurals | OK (screenshots over adb) |
+| "Zuordnung ändern": Slow Waltz → Rumba → Slow Waltz with a real title | OK (A53): name, folder and genre restored, audio bit-identical to a backup |
 
 ## Open
 
 - Settings transfer as a file (export/import) on a device.
 - Transfer in the other direction and with a large library (many playlists, several hundred titles).
 - Transfer to a device on Android 11 or older (location permission path).
-- Layout on the smallest phones (Galaxy A3 360×640 dp, A8 about 320 dp wide) after the latest changes.
+- Layout on the Galaxy A3 (360×640 dp).
+- "Zuordnung ändern" with a title that is playing or in a playlist, and into a dance that has no folder yet.
 - Long evening run: battery, heat, memory with Rubber Band active for hours.
 - Ultimate Ears special functions: not built, so not tested; playback over UE speakers as normal Bluetooth speakers works.
 - BPM accuracy across the whole library (the user chose to leave detection as it is, 2026-12-12).
