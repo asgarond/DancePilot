@@ -54,8 +54,7 @@ class TrackAdder(private val context: Context, private val db: AppDatabase) {
     suspend fun store(treeUri: Uri, candidate: Candidate, dance: DanceType, title: String, artist: String): String {
         val existing = dao.byDance(dance.code)
         // The word the library already uses for this dance, for example "Walzer" for the Viennese Waltz.
-        val word = existing.mapNotNull { it.genreRaw }.groupingBy { it }.eachCount().maxByOrNull { it.value }?.key
-            ?: TrackName.defaultWord(dance)
+        val word = wordFor(existing, dance)
         val fileName = TrackName.build(word, title, artist, candidate.file.extension)
 
         val tagged = File(staging, "tagged.${candidate.file.extension}")
@@ -84,7 +83,7 @@ class TrackAdder(private val context: Context, private val db: AppDatabase) {
     }
 
     /** Where this dance's titles already are; otherwise a folder named after the dance, created if needed. */
-    private fun folderFor(treeUri: Uri, existing: List<TrackEntity>, word: String): Uri {
+    internal fun folderFor(treeUri: Uri, existing: List<TrackEntity>, word: String): Uri {
         val rootId = DocumentsContract.getTreeDocumentId(treeUri)
         val usual = existing
             .mapNotNull { runCatching { DocumentsContract.getDocumentId(Uri.parse(it.uri)) }.getOrNull() }
@@ -109,6 +108,11 @@ class TrackAdder(private val context: Context, private val db: AppDatabase) {
         return DocumentsContract.createDocument(context.contentResolver, root, DocumentsContract.Document.MIME_TYPE_DIR, word)
             ?: throw IOException("Cannot create the folder $word")
     }
+
+    /** The word the library already uses for this dance (e.g. "Walzer"), or the default one. */
+    internal fun wordFor(existing: List<TrackEntity>, dance: DanceType): String =
+        existing.mapNotNull { it.genreRaw }.groupingBy { it }.eachCount().maxByOrNull { it.value }?.key
+            ?: TrackName.defaultWord(dance)
 
     private suspend fun addToLibrary(
         treeUri: Uri,

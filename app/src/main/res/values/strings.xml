@@ -170,4 +170,17 @@
     <string name="folder_internal">Interner Speicher</string>
     <string name="folder_downloads">Downloads</string>
     <string name="folder_sd_card">SD-Karte (%1$s)</string>
+    <string name="reassign_button">Zuordnung ändern</string>
+    <string name="reassign_title">Zuordnung ändern</string>
+    <string name="reassign_hint">Tippe rechts eine Tanzart an. Mit ↻ ordnest du einen Titel einer anderen Tanzart zu: Das Genre-Tag der Datei wird geändert und die Datei in den Ordner der neuen Tanzart verschoben. Favorit, Tempo und Playlists bleiben erhalten.</string>
+    <string name="titles_hint_reassign">Titel antippen zum Anhören. Mit ↻ einer anderen Tanzart zuordnen.</string>
+    <string name="reassign_action">Andere Tanzart</string>
+    <string name="reassign_choose">Neue Tanzart für „%1$s“</string>
+    <string name="reassign_confirm_title">Zuordnung ändern?</string>
+    <string name="reassign_confirm_text">„%1$s“ von %2$s nach %3$s? Das Genre-Tag der Datei wird geändert und die Datei in den Ordner von %3$s verschoben.</string>
+    <string name="reassign_do">Ändern</string>
+    <string name="reassign_working">„%1$s“ wird verschoben …</string>
+    <string name="reassign_done">„%1$s“ ist jetzt %2$s.</string>
+    <string name="reassign_old_kept">Die alte Datei konnte nicht gelöscht werden und liegt noch im bisherigen Ordner.</string>
+    <string name="reassign_failed">„%1$s“ konnte nicht verschoben werden: %2$s. Die Datei ist unverändert.</string>
 </resources>
