@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import de.dancepilot.domain.Waveform
 import kotlin.math.pow
@@ -23,12 +24,18 @@ private const val CONTRAST = 1.6f
  * position. Tapping or dragging jumps to that place. Without data yet, a flat line is shown.
  */
 @Composable
-fun WaveformView(waveform: Waveform?, fraction: Float, onSeek: (Float) -> Unit, modifier: Modifier = Modifier) {
+fun WaveformView(
+    waveform: Waveform?,
+    fraction: Float,
+    onSeek: (Float) -> Unit,
+    modifier: Modifier = Modifier,
+    height: Dp = 48.dp,
+) {
     val seek by rememberUpdatedState(onSeek)
     Canvas(
         modifier
             .fillMaxWidth()
-            .height(48.dp)
+            .height(height)
             .pointerInput(Unit) { detectTapGestures { seek(it.x / size.width) } }
             .pointerInput(Unit) { detectHorizontalDragGestures { change, _ -> seek(change.position.x / size.width) } },
     ) {

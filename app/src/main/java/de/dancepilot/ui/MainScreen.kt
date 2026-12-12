@@ -4,9 +4,12 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -17,6 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -86,75 +90,92 @@ fun MainScreen(folderUri: String?, library: LibraryViewModel, player: PlayerView
     var speakersOpen by rememberSaveable { mutableStateOf(false) }
     if (speakersOpen) SpeakerDialog(speakers, onDismiss = { speakersOpen = false })
     val titles = listOf(R.string.mode_instant, R.string.mode_sequence, R.string.mode_playlist)
-    Column(Modifier.fillMaxSize().navigationBarsPadding()) {
-        HudTopBar(onSettings = onOpenSettings, speakerConnected = external.isNotEmpty(), onSpeakers = { speakersOpen = true })
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            titles.forEachIndexed { index, title ->
-                HudButton(
-                    label = stringResource(title),
-                    onClick = {
-                        mode = index
-                        titlesFor = null
-                    },
-                    selected = mode == index,
-                    maxLines = 2,
-                    compact = true,
-                    modifier = Modifier.weight(1f),
-                )
+    BoxWithConstraints(Modifier.fillMaxSize().navigationBarsPadding()) {
+        // Landscape on a tablet: the player becomes a column at the right instead of a bar at the bottom.
+        val wide = maxWidth > maxHeight && maxWidth >= 720.dp
+        CompositionLocalProvider(LocalWideLayout provides wide) {
+            Column(Modifier.fillMaxSize()) {
+                HudTopBar(onSettings = onOpenSettings, speakerConnected = external.isNotEmpty(), onSpeakers = { speakersOpen = true })
+                @Composable
+                fun ColumnScope.ModesAndContent() {
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        titles.forEachIndexed { index, title ->
+                            HudButton(
+                                label = stringResource(title),
+                                onClick = {
+                                    mode = index
+                                    titlesFor = null
+                                },
+                                selected = mode == index,
+                                maxLines = 2,
+                                compact = true,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
+                    Box(Modifier.fillMaxWidth().weight(1f)) {
+                        Column(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            if (folderUri == null) {
+                                Text(stringResource(R.string.setup_missing_folder), color = HudColors.Text, fontSize = 16.sp)
+                                HudButton(
+                                    label = stringResource(R.string.open_settings),
+                                    onClick = onOpenSettings,
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                            } else if (titlesDance != null) {
+                                DanceTitlesScreen(
+                                    dance = titlesDance,
+                                    library = library,
+                                    player = player,
+                                    onBack = { titlesFor = null },
+                                    playlist = if (mode == 2) playlists else null,
+                                    modifier = Modifier.padding(bottom = 8.dp),
+                                )
+                            } else if (mode == 0) {
+                                InstantScreen(
+                                    player = player,
+                                    library = library,
+                                    onShowTitles = { titlesFor = it.code },
+                                    modifier = Modifier.padding(bottom = 8.dp),
+                                )
+                            } else if (mode == 1) {
+                                SequenceScreen(
+                                    sequences = sequences,
+                                    player = player,
+                                    library = library,
+                                    onShowTitles = { titlesFor = it.code },
+                                    // The chosen titles show up in the list of the first tab.
+                                    onStarted = { mode = 0 },
+                                    modifier = Modifier.padding(bottom = 8.dp),
+                                )
+                            } else if (mode == 2) {
+                                PlaylistScreen(
+                                    playlists = playlists,
+                                    player = player,
+                                    library = library,
+                                    onShowTitles = { titlesFor = it.code },
+                                    onStarted = { mode = 0 },
+                                    modifier = Modifier.padding(bottom = 8.dp),
+                                )
+                            }
+                        }
+                        // Lies over the list and the tiles; the player below stays usable.
+                        if (tempoOpen) TempoPopup(player, onClose = { tempoOpen = false })
+                    }
+                }
+                if (wide) {
+                    Row(Modifier.fillMaxWidth().weight(1f)) {
+                        Column(Modifier.weight(0.62f).fillMaxHeight()) { ModesAndContent() }
+                        PlayerBar(player, onTempo = { tempoOpen = true }, side = true, modifier = Modifier.weight(0.38f))
+                    }
+                } else {
+                    ModesAndContent()
+                    PlayerBar(player, onTempo = { tempoOpen = true })
+                }
             }
         }
-        Box(Modifier.fillMaxWidth().weight(1f)) {
-        Column(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (folderUri == null) {
-                Text(stringResource(R.string.setup_missing_folder), color = HudColors.Text, fontSize = 16.sp)
-                HudButton(
-                    label = stringResource(R.string.open_settings),
-                    onClick = onOpenSettings,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            } else if (titlesDance != null) {
-                DanceTitlesScreen(
-                    dance = titlesDance,
-                    library = library,
-                    player = player,
-                    onBack = { titlesFor = null },
-                    playlist = if (mode == 2) playlists else null,
-                    modifier = Modifier.padding(bottom = 8.dp),
-                )
-            } else if (mode == 0) {
-                InstantScreen(
-                    player = player,
-                    library = library,
-                    onShowTitles = { titlesFor = it.code },
-                    modifier = Modifier.padding(bottom = 8.dp),
-                )
-            } else if (mode == 1) {
-                SequenceScreen(
-                    sequences = sequences,
-                    player = player,
-                    library = library,
-                    onShowTitles = { titlesFor = it.code },
-                    // The chosen titles show up in the list of the first tab.
-                    onStarted = { mode = 0 },
-                    modifier = Modifier.padding(bottom = 8.dp),
-                )
-            } else if (mode == 2) {
-                PlaylistScreen(
-                    playlists = playlists,
-                    player = player,
-                    library = library,
-                    onShowTitles = { titlesFor = it.code },
-                    onStarted = { mode = 0 },
-                    modifier = Modifier.padding(bottom = 8.dp),
-                )
-            }
-        }
-        // Lies over the list and the tiles; the player below stays usable.
-        if (tempoOpen) TempoPopup(player, onClose = { tempoOpen = false })
-        }
-        PlayerBar(player, onTempo = { tempoOpen = true })
     }
 }

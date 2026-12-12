@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,10 +37,12 @@ import de.dancepilot.domain.DanceType
 @Composable
 fun DanceColumns(
     modifier: Modifier = Modifier,
-    columnWidth: Dp = 60.dp,
+    columnWidth: Dp = if (LocalWideLayout.current) 84.dp else 60.dp,
     tile: @Composable (DanceType, Modifier) -> Unit,
 ) {
-    Row(modifier.heightIn(max = 480.dp).fillMaxHeight(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    // On the tablet in landscape the tiles may use the whole height; on phones they stop at a comfortable size.
+    val maxHeight = if (LocalWideLayout.current) Dp.Infinity else 480.dp
+    Row(modifier.heightIn(max = maxHeight).fillMaxHeight(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         DanceGroup.entries.forEach { group ->
             Column(Modifier.width(columnWidth).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 DanceType.entries.filter { it.group == group }.forEach { dance ->
@@ -49,6 +52,9 @@ fun DanceColumns(
         }
     }
 }
+
+/** True in the two-pane landscape layout of a tablet. */
+val LocalWideLayout = staticCompositionLocalOf { false }
 
 /** One dance: its code and one line of counts below. A long press opens all titles of the dance. */
 @Composable
@@ -86,7 +92,7 @@ fun DanceTile(
             lineHeight = 1.15.em,
             maxLines = 1,
             softWrap = false,
-            autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = 18.sp, stepSize = 0.5.sp),
+            autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = if (LocalWideLayout.current) 26.sp else 18.sp, stepSize = 0.5.sp),
             modifier = Modifier.weight(3f, fill = false),
         )
         if (info.isNotEmpty()) Text(
@@ -95,7 +101,7 @@ fun DanceTile(
             lineHeight = 1.15.em,
             maxLines = 1,
             softWrap = false,
-            autoSize = TextAutoSize.StepBased(minFontSize = 6.sp, maxFontSize = 11.sp, stepSize = 0.5.sp),
+            autoSize = TextAutoSize.StepBased(minFontSize = 6.sp, maxFontSize = if (LocalWideLayout.current) 15.sp else 11.sp, stepSize = 0.5.sp),
             modifier = Modifier.weight(2f, fill = false),
         )
     }

@@ -7,6 +7,8 @@ import android.net.Uri
 import android.os.Bundle
 import android.util.Log
 import androidx.core.content.ContextCompat
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.net.toUri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -28,6 +30,7 @@ import de.dancepilot.domain.FavoritePicker
 import de.dancepilot.domain.PlayMode
 import de.dancepilot.domain.Waveform
 import de.dancepilot.domain.tempoRange
+import de.dancepilot.media.CoverLoader
 import de.dancepilot.media.PlaybackService
 import de.dancepilot.media.TempoRenderersFactory
 import de.dancepilot.media.WaveformLoader
@@ -45,6 +48,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -113,6 +117,18 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
     val savedTempos: StateFlow<Map<Long, Int>> = dao.observeSavedTempos()
         .map { list -> list.associate { it.id to it.bpmSaved } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
+    /** Cover picture embedded in the current track, or null; read only while someone shows it (the tablet layout). */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val cover: StateFlow<ImageBitmap?> = mutableState
+        .map { it.current?.trackId }
+        .distinctUntilChanged()
+        .mapLatest { id ->
+            val track = id?.let { dao.byId(it) } ?: return@mapLatest null
+            CoverLoader.load(getApplication(), track.uri.toUri())?.asImageBitmap()
+        }
+        .flowOn(Dispatchers.IO)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** Waveform of the current track; null until the first part is decoded. Changing the track cancels the old one. */
     @OptIn(ExperimentalCoroutinesApi::class)
