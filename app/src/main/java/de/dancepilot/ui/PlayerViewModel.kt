@@ -4,7 +4,6 @@ import android.app.Application
 import android.content.ComponentName
 import android.media.MediaMetadataRetriever
 import android.net.Uri
-import android.os.Bundle
 import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.compose.ui.graphics.ImageBitmap
@@ -15,7 +14,6 @@ import androidx.lifecycle.viewModelScope
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
-import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
@@ -31,6 +29,7 @@ import de.dancepilot.domain.PlayMode
 import de.dancepilot.domain.Waveform
 import de.dancepilot.domain.tempoRange
 import de.dancepilot.media.CoverLoader
+import de.dancepilot.media.QueueItems
 import de.dancepilot.media.PlaybackService
 import de.dancepilot.media.TempoRenderersFactory
 import de.dancepilot.media.WaveformLoader
@@ -421,37 +420,16 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    private fun TrackEntity.toMediaItem(dance: DanceType?, durationMs: Long?): MediaItem {
-        val extras = Bundle().apply {
-            putString(EXTRA_DANCE, dance?.code)
-            if (durationMs != null) putLong(EXTRA_DURATION, durationMs)
-        }
-        return MediaItem.Builder()
-            .setMediaId(id.toString())
-            .setRequestMetadata(MediaItem.RequestMetadata.Builder().setMediaUri(uri.toUri()).build())
-            .setMediaMetadata(
-                MediaMetadata.Builder()
-                    .setTitle(title)
-                    .setArtist(artist)
-                    .setExtras(extras)
-                    .build(),
-            )
-            .build()
-    }
+    private fun TrackEntity.toMediaItem(dance: DanceType?, durationMs: Long?): MediaItem =
+        QueueItems.build(this, dance, durationMs)
 
     private fun MediaItem.toEntry(): QueueEntry {
-        val extras = mediaMetadata.extras
         return QueueEntry(
             trackId = mediaId.toLongOrNull() ?: -1L,
-            dance = DanceType.fromCode(extras?.getString(EXTRA_DANCE)),
+            dance = DanceType.fromCode(QueueItems.danceCode(this)),
             title = mediaMetadata.title?.toString().orEmpty(),
             artist = mediaMetadata.artist?.toString().orEmpty(),
-            durationMs = extras?.getLong(EXTRA_DURATION, 0L)?.takeIf { it > 0 },
+            durationMs = QueueItems.durationMs(this),
         )
-    }
-
-    private companion object {
-        const val EXTRA_DANCE = "dance"
-        const val EXTRA_DURATION = "duration"
     }
 }
