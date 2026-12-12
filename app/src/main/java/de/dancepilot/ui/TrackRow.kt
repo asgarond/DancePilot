@@ -34,6 +34,8 @@ fun TrackRow(
     /** If set, a "+" adds the title to a playlist, or takes it out when [added]; the star is then left out. */
     onAdd: (() -> Unit)? = null,
     added: Boolean = false,
+    /** If set, a ⟳ files the title under another dance; star and "+" are then left out. */
+    onReassign: (() -> Unit)? = null,
 ) {
     Row(
         Modifier
@@ -74,8 +76,12 @@ fun TrackRow(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        // Picking titles for a playlist shows a "+" in place of the favourite star.
-        if (onAdd != null) {
+        // Picking titles for a playlist shows a "+" in place of the favourite star, changing the dance a ⟳.
+        if (onReassign != null) {
+            HudIconButton(description = stringResource(R.string.reassign_action), onClick = onReassign) {
+                ReassignIcon(tint = HudColors.Text)
+            }
+        } else if (onAdd != null) {
             HudIconButton(
                 description = stringResource(if (added) R.string.instant_remove else R.string.add),
                 onClick = onAdd,

@@ -63,6 +63,7 @@ fun SettingsScreen(
     onFolderPicked: (String) -> Unit,
     onRescan: () -> Unit,
     onAddTitles: () -> Unit,
+    onReassign: () -> Unit,
     onTransfer: () -> Unit,
     onExport: (Uri) -> Unit,
     onImport: (Uri) -> Unit,
@@ -201,6 +202,11 @@ fun SettingsScreen(
                 HudButton(
                     label = stringResource(R.string.add_titles),
                     onClick = onAddTitles,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                HudButton(
+                    label = stringResource(R.string.reassign_button),
+                    onClick = onReassign,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }

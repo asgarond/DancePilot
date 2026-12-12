@@ -34,6 +34,8 @@ import de.dancepilot.ui.HudBackground
 import de.dancepilot.ui.LibraryViewModel
 import de.dancepilot.ui.MainScreen
 import de.dancepilot.ui.PlayerViewModel
+import de.dancepilot.ui.ReassignScreen
+import de.dancepilot.ui.ReassignViewModel
 import de.dancepilot.ui.SettingsScreen
 import de.dancepilot.ui.SettingsViewModel
 import de.dancepilot.ui.TransferDialogs
@@ -62,11 +64,14 @@ class MainActivity : ComponentActivity() {
                 var showSettings by rememberSaveable { mutableStateOf(false) }
                 var addingTitles by rememberSaveable { mutableStateOf(false) }
                 var transferring by rememberSaveable { mutableStateOf(false) }
+                var reassigning by rememberSaveable { mutableStateOf(false) }
+                val reassign: ReassignViewModel = viewModel()
                 val newTitles: AddTitlesViewModel = viewModel()
                 val transfer: TransferViewModel = viewModel()
                 BackHandler(enabled = showSettings) {
                     when {
                         transferring -> transferring = false
+                        reassigning -> reassigning = false
                         addingTitles -> addingTitles = false
                         else -> showSettings = false
                     }
@@ -87,7 +92,15 @@ class MainActivity : ComponentActivity() {
 
                 HudBackground {
                     val folder = folderUri
-                    if (showSettings && transferring) {
+                    if (showSettings && reassigning && folder != null) {
+                        ReassignScreen(
+                            treeUri = folder,
+                            reassign = reassign,
+                            library = library,
+                            player = player,
+                            onBack = { reassigning = false },
+                        )
+                    } else if (showSettings && transferring) {
                         TransferScreen(transfer = transfer, onBack = { transferring = false })
                     } else if (showSettings && addingTitles && folder != null) {
                         AddTitlesScreen(
@@ -105,6 +118,7 @@ class MainActivity : ComponentActivity() {
                             onFolderPicked = settings::setFolder,
                             onRescan = { folderUri?.let(settings::scan) },
                             onAddTitles = { addingTitles = true },
+                            onReassign = { reassigning = true },
                             onTransfer = { transferring = true },
                             onExport = transfer::exportTo,
                             onImport = { transfer.importFrom(it) },

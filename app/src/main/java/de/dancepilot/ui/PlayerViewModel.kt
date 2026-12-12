@@ -371,6 +371,22 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         if (from in 0 until player.mediaItemCount && to in 0 until player.mediaItemCount) player.moveMediaItem(from, to)
     }
 
+    /**
+     * Picks up a title whose file moved (other dance): queue entries of it get the new address. The current one keeps
+     * playing from the file it has open, so playback is not interrupted.
+     */
+    fun refreshTrack(trackId: Long) {
+        viewModelScope.launch {
+            val track = dao.byId(trackId) ?: return@launch
+            val player = controller ?: return@launch
+            for (i in 0 until player.mediaItemCount) {
+                val item = player.getMediaItemAt(i)
+                if (item.mediaId != trackId.toString() || i == player.currentMediaItemIndex) continue
+                player.replaceMediaItem(i, QueueItems.build(track, DanceType.fromCode(track.danceCode), QueueItems.durationMs(item)))
+            }
+        }
+    }
+
     fun remove(index: Int) {
         val player = controller ?: return
         if (index in 0 until player.mediaItemCount) player.removeMediaItem(index)

@@ -26,6 +26,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.dancepilot.R
+import de.dancepilot.data.TrackEntity
 import de.dancepilot.domain.DanceType
 
 /**
@@ -41,6 +42,8 @@ fun DanceTitlesScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     playlist: PlaylistViewModel? = null,
+    /** Set when opened from "Zuordnung ändern": every title gets a ⟳ to file it under another dance. */
+    onReassign: ((TrackEntity) -> Unit)? = null,
 ) {
     val playlistState = playlist?.state?.collectAsStateWithLifecycle()?.value
     val listeningTo by player.previewId.collectAsStateWithLifecycle()
@@ -69,7 +72,9 @@ fun DanceTitlesScreen(
                 modifier = Modifier.weight(1f),
             )
         }
-        val hint = if (playlistState == null) {
+        val hint = if (onReassign != null) {
+            stringResource(R.string.titles_hint_reassign)
+        } else if (playlistState == null) {
             stringResource(R.string.titles_hint)
         } else {
             val name = playlistState.shown.name.ifEmpty { stringResource(R.string.playlist_default, playlistState.register + 1) }
@@ -89,6 +94,7 @@ fun DanceTitlesScreen(
                         listening = track.id == listeningTo,
                         onAdd = playlist?.let { { it.toggle(track.id) } },
                         added = playlistState?.shown?.trackIds?.contains(track.id) == true,
+                        onReassign = onReassign?.let { { it(track) } },
                     )
                     Box(Modifier.fillMaxWidth().height(1.dp).background(HudColors.Line.copy(alpha = 0.35f)))
                 }

@@ -56,6 +56,14 @@ object TagFile {
         audio.commit()
     }
 
+    /** Writes only the genre; every other tag stays as it is. */
+    fun writeGenre(file: File, genre: String) {
+        libraryLog.level = Level.OFF
+        val audio = AudioFileIO.read(file)
+        audio.tagOrCreateAndSetDefault.setField(FieldKey.GENRE, genre)
+        audio.commit()
+    }
+
     private fun Tag.value(key: FieldKey): String? =
         runCatching { getFirst(key) }.getOrNull()?.trim()?.ifEmpty { null }
 }
