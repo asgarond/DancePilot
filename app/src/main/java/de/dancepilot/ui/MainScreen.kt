@@ -6,12 +6,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,13 +31,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.dancepilot.R
 import de.dancepilot.domain.DanceType
 
-/** Top bar: app title on the left, settings button on the right. */
+/** Top bar: app title on the left; speaker and settings buttons on the right. */
 @Composable
-fun HudTopBar(onSettings: () -> Unit, modifier: Modifier = Modifier) {
+fun HudTopBar(onSettings: () -> Unit, speakerConnected: Boolean, onSpeakers: () -> Unit, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth().statusBarsPadding()) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
@@ -54,6 +57,11 @@ fun HudTopBar(onSettings: () -> Unit, modifier: Modifier = Modifier) {
                 autoSize = TextAutoSize.StepBased(minFontSize = 14.sp, maxFontSize = 26.sp),
                 modifier = Modifier.weight(1f).padding(end = 12.dp),
             )
+            // Blue while the music goes to an external speaker, grey on the device's own speaker.
+            HudIconButton(description = stringResource(R.string.speakers_button), onClick = onSpeakers) {
+                SpeakerIcon(tint = if (speakerConnected) HudColors.Connected else HudColors.TextDim)
+            }
+            Spacer(Modifier.width(8.dp))
             HudIconButton(description = stringResource(R.string.settings), onClick = onSettings) {
                 GearIcon(tint = HudColors.Text)
             }
@@ -73,9 +81,13 @@ fun MainScreen(folderUri: String?, library: LibraryViewModel, player: PlayerView
     val titlesDance = DanceType.fromCode(titlesFor)
     BackHandler(enabled = titlesDance != null) { titlesFor = null }
     var tempoOpen by rememberSaveable { mutableStateOf(false) }
+    val speakers: SpeakerViewModel = viewModel()
+    val external by speakers.external.collectAsStateWithLifecycle()
+    var speakersOpen by rememberSaveable { mutableStateOf(false) }
+    if (speakersOpen) SpeakerDialog(speakers, onDismiss = { speakersOpen = false })
     val titles = listOf(R.string.mode_instant, R.string.mode_sequence, R.string.mode_playlist)
     Column(Modifier.fillMaxSize().navigationBarsPadding()) {
-        HudTopBar(onSettings = onOpenSettings)
+        HudTopBar(onSettings = onOpenSettings, speakerConnected = external.isNotEmpty(), onSpeakers = { speakersOpen = true })
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),

@@ -15,6 +15,8 @@ object HudColors {
     val Text = Color(0xFFF2F4F7)
     val TextDim = Color(0xFF9AA7B4)
     val Warning = Color(0xFFFFB04A)
+    /** Speaker symbol while an external speaker is connected. */
+    val Connected = Color(0xFF3DA5FF)
 }
 
 private val DanceDark = darkColorScheme(
