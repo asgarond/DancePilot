@@ -20,14 +20,39 @@
     <string name="folder_permission_failed">Der Zugriff auf den Ordner konnte nicht gespeichert werden. Bitte erneut auswählen.</string>
     <string name="folder_hint">Wähle den obersten Ordner deiner Musik, zum Beispiel „Music“. Alle Unterordner werden automatisch mit durchsucht; die Musikdateien müssen nicht im gewählten Ordner selbst liegen. Der ganze Speicher lässt sich unter Android nicht auswählen.</string>
     <string name="rescan_folder">Ordner neu prüfen</string>
-    <string name="scan_running">Suche läuft: %1$d Musikdateien in %2$d Ordnern bisher.</string>
+    <!-- Counts with singular and plural ("1 Datei", "2 Dateien"). -->
+    <plurals name="music_files">
+        <item quantity="one">%1$d Musikdatei</item>
+        <item quantity="other">%1$d Musikdateien</item>
+    </plurals>
+    <plurals name="in_folders">
+        <item quantity="one">%1$d Ordner</item>
+        <item quantity="other">%1$d Ordnern</item>
+    </plurals>
+    <string name="scan_running">Suche läuft: %1$s in %2$s bisher.</string>
+    <string name="scan_done">%1$s in %2$s gefunden (alle Unterordner eingeschlossen).</string>
+    <string name="scan_none">Keine Musikdateien in %1$s gefunden. Wähle einen übergeordneten Ordner.</string>
+    <plurals name="scan_with_dance">
+        <item quantity="one">%1$d Datei mit Tanzart im Genre-Tag.</item>
+        <item quantity="other">%1$d Dateien mit Tanzart im Genre-Tag.</item>
+    </plurals>
+    <plurals name="scan_without_dance">
+        <item quantity="one">%1$d Datei ohne erkannte Tanzart im Tag. Sie wird in den Listen ignoriert.</item>
+        <item quantity="other">%1$d Dateien ohne erkannte Tanzart im Tag. Sie werden in den Listen ignoriert.</item>
+    </plurals>
+    <plurals name="scan_tag_errors">
+        <item quantity="one">%1$d Datei konnte nicht gelesen werden.</item>
+        <item quantity="other">%1$d Dateien konnten nicht gelesen werden.</item>
+    </plurals>
+    <plurals name="scan_other_audio">
+        <item quantity="one">Zusätzlich %1$d Audiodatei in einem anderen Format (zum Beispiel opus oder wma), das nicht unterstützt wird.</item>
+        <item quantity="other">Zusätzlich %1$d Audiodateien in anderen Formaten (zum Beispiel opus oder wma), die nicht unterstützt werden.</item>
+    </plurals>
+    <plurals name="add_rejected">
+        <item quantity="one">%1$d Datei konnte nicht übernommen werden (Format nicht unterstützt oder nicht lesbar).</item>
+        <item quantity="other">%1$d Dateien konnten nicht übernommen werden (Format nicht unterstützt oder nicht lesbar).</item>
+    </plurals>
     <string name="scan_reading_tags">Tags werden gelesen: %1$d von %2$d.</string>
-    <string name="scan_with_dance">%1$d Dateien mit Tanzart im Genre-Tag.</string>
-    <string name="scan_without_dance">%1$d Dateien ohne erkannte Tanzart im Tag. Sie werden in den Listen ignoriert.</string>
-    <string name="scan_tag_errors">%1$d Dateien konnten nicht gelesen werden.</string>
-    <string name="scan_done">%1$d Musikdateien in %2$d Ordnern gefunden (alle Unterordner eingeschlossen).</string>
-    <string name="scan_other_audio">Zusätzlich %1$d Audiodateien in anderen Formaten (zum Beispiel opus oder wma), die nicht unterstützt werden.</string>
-    <string name="scan_none">Keine Musikdateien in %1$d Ordnern gefunden. Wähle einen übergeordneten Ordner.</string>
     <string name="scan_failed">Der Ordner konnte nicht gelesen werden. Bitte neu auswählen.</string>
     <string name="instant_empty">Tippe rechts die Tänze in der gewünschten Reihenfolge an. Zu jedem Tanz wird ein zufälliger Favorit gewählt. Langes Drücken zeigt alle Titel eines Tanzes.</string>
     <string name="instant_clear">Liste leeren</string>
@@ -80,7 +105,6 @@
     <string name="add_empty">Wähle eine oder mehrere Dateien (MP3, OGG, FLAC, WAV, M4A).</string>
     <string name="add_hint">Antippen zum Anhören, dann rechts den Tanz wählen.</string>
     <string name="add_loading">Dateien werden übernommen …</string>
-    <string name="add_rejected">%1$d Dateien konnten nicht übernommen werden (Format nicht unterstützt oder nicht lesbar).</string>
     <string name="add_no_artist">Interpret unbekannt</string>
     <string name="add_saving">Wird gespeichert …</string>
     <string name="add_failed">Speichern fehlgeschlagen</string>
@@ -143,4 +167,7 @@
     <string name="import_done_title">Übernommen</string>
     <string name="import_done_text">Tempo: %1$d Titel\nFavoriten: %2$d Titel\nSequenzen: %3$d\nPlaylists: %4$d</string>
     <string name="import_not_found">%1$d Titel gibt es auf diesem Gerät nicht.</string>
+    <string name="folder_internal">Interner Speicher</string>
+    <string name="folder_downloads">Downloads</string>
+    <string name="folder_sd_card">SD-Karte (%1$s)</string>
 </resources>

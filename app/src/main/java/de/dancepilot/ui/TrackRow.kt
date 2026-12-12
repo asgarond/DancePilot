@@ -56,7 +56,7 @@ fun TrackRow(
     ) {
         if (onListen != null) {
             Text(
-                if (listening) "■" else "▶",
+                if (listening) "■" else PLAY_GLYPH,
                 color = if (listening) HudColors.Accent else HudColors.TextDim,
                 fontSize = 16.sp,
                 textAlign = TextAlign.Center,
@@ -101,3 +101,9 @@ fun TrackRow(
         }
     }
 }
+
+/**
+ * The play triangle as text. The variation selector U+FE0E asks for the plain text form; without it Android 9 draws
+ * a blue emoji.
+ */
+const val PLAY_GLYPH = "\u25B6\uFE0E"

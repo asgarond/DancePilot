@@ -44,6 +44,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -267,20 +268,20 @@ private fun ScanSummary(state: ScanState) {
             if (state.reading) {
                 Line(stringResource(R.string.scan_reading_tags, state.done, state.total), warn = false)
             } else {
-                Line(stringResource(R.string.scan_running, state.done, state.folders), warn = false)
+                Line(stringResource(R.string.scan_running, pluralStringResource(R.plurals.music_files, state.done, state.done), pluralStringResource(R.plurals.in_folders, state.folders, state.folders)), warn = false)
             }
         ScanState.Failed -> Line(stringResource(R.string.scan_failed), warn = true)
         is ScanState.Done -> {
             val r = state.result
             if (r.mp3Count == 0) {
-                Line(stringResource(R.string.scan_none, r.folderCount), warn = true)
+                Line(stringResource(R.string.scan_none, pluralStringResource(R.plurals.in_folders, r.folderCount, r.folderCount)), warn = true)
             } else {
-                Line(stringResource(R.string.scan_done, r.mp3Count, r.folderCount), warn = false)
-                Line(stringResource(R.string.scan_with_dance, r.withDance), warn = false)
-                if (r.withoutDance > 0) Line(stringResource(R.string.scan_without_dance, r.withoutDance), warn = true)
-                if (r.tagErrors > 0) Line(stringResource(R.string.scan_tag_errors, r.tagErrors), warn = true)
+                Line(stringResource(R.string.scan_done, pluralStringResource(R.plurals.music_files, r.mp3Count, r.mp3Count), pluralStringResource(R.plurals.in_folders, r.folderCount, r.folderCount)), warn = false)
+                Line(pluralStringResource(R.plurals.scan_with_dance, r.withDance, r.withDance), warn = false)
+                if (r.withoutDance > 0) Line(pluralStringResource(R.plurals.scan_without_dance, r.withoutDance, r.withoutDance), warn = true)
+                if (r.tagErrors > 0) Line(pluralStringResource(R.plurals.scan_tag_errors, r.tagErrors, r.tagErrors), warn = true)
             }
-            if (r.otherAudioCount > 0) Line(stringResource(R.string.scan_other_audio, r.otherAudioCount), warn = false)
+            if (r.otherAudioCount > 0) Line(pluralStringResource(R.plurals.scan_other_audio, r.otherAudioCount, r.otherAudioCount), warn = false)
         }
     }
 }

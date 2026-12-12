@@ -192,7 +192,7 @@ private fun QueueRow(
         }
         if (opened) {
             Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                QueueAction("▶", stringResource(R.string.player_play), onPlay, Modifier.weight(1f))
+                QueueAction(PLAY_GLYPH, stringResource(R.string.player_play), onPlay, Modifier.weight(1f))
                 if (!first) QueueAction("▲", stringResource(R.string.instant_up), onUp, Modifier.weight(1f))
                 if (!last) QueueAction("▼", stringResource(R.string.instant_down), onDown, Modifier.weight(1f))
                 QueueAction("✕", stringResource(R.string.instant_remove), onRemove, Modifier.weight(1f))
