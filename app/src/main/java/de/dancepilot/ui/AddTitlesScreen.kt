@@ -33,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -85,7 +86,7 @@ fun AddTitlesScreen(
                 )
                 if (state.loading) Text(stringResource(R.string.add_loading), color = HudColors.TextDim, fontSize = 13.sp)
                 if (state.rejected > 0) {
-                    Text(stringResource(R.string.add_rejected, state.rejected), color = HudColors.Warning, fontSize = 13.sp)
+                    Text(pluralStringResource(R.plurals.add_rejected, state.rejected, state.rejected), color = HudColors.Warning, fontSize = 13.sp)
                 }
                 if (state.items.isEmpty()) {
                     if (!state.loading) Text(stringResource(R.string.add_empty), color = HudColors.TextDim, fontSize = 14.sp)
@@ -168,7 +169,7 @@ private fun AddRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                if (listening) "■" else "▶",
+                if (listening) "■" else PLAY_GLYPH,
                 color = if (listening) HudColors.Accent else HudColors.TextDim,
                 fontSize = 16.sp,
                 textAlign = TextAlign.Center,
