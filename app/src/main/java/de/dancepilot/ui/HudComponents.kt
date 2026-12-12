@@ -116,6 +116,8 @@ fun HudButton(
     /** The orange triangle before the label; left out where room is short. */
     marker: Boolean = true,
     minHeight: Dp = 52.dp,
+    /** Part of the button filled from the left, 0 to 1 (holding it; the endless shuffle being on). */
+    fill: Float = 0f,
 ) {
     val shape = ChamferShape(10.dp)
     Row(
@@ -123,6 +125,9 @@ fun HudButton(
             .heightIn(min = minHeight)
             .clip(shape)
             .background(Brush.verticalGradient(listOf(HudColors.PanelTop, HudColors.PanelBottom)))
+            .drawBehind {
+                if (fill > 0f) drawRect(HudColors.Accent.copy(alpha = 0.45f), size = Size(size.width * fill.coerceAtMost(1f), size.height))
+            }
             .border(if (selected) 2.dp else 1.dp, if (selected) HudColors.Accent else HudColors.Line, shape)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = if (compact || !marker) 8.dp else 12.dp, vertical = if (minHeight < 52.dp) 4.dp else 8.dp),

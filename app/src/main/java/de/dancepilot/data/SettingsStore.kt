@@ -74,6 +74,15 @@ class SettingsStore(private val context: Context) {
         context.settingsDataStore.edit { it[keepScreenOnKey] = value }
     }
 
+    private val endlessKey = booleanPreferencesKey("endless_shuffle")
+
+    /** The endless shuffle is on: the playback service keeps appending dances, fast and slow in turn. */
+    val endless: Flow<Boolean> = context.settingsDataStore.data.map { it[endlessKey] ?: false }
+
+    suspend fun setEndless(value: Boolean) {
+        context.settingsDataStore.edit { it[endlessKey] = value }
+    }
+
     private val queueKey = stringPreferencesKey("queue_entries")
     private val queueIndexKey = intPreferencesKey("queue_index")
     private val queuePositionKey = longPreferencesKey("queue_position")
