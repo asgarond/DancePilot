@@ -54,6 +54,12 @@ Tap a dance tile: a random favourite of that dance is added to the queue (no rep
 entry for ▶ ▲ ▼ ✕. Long press and drag up or down to move it; long press and slide left past a third of the width to
 remove it (the row turns red). The queue survives a restart, paused at the same place.
 
+**Endless shuffle:** with "Sofort Tanzen" chosen, hold its button. It fills from left to right in 3 seconds; then the
+queue is replaced and music plays without end: fast dances (Viennese Waltz, Quickstep, Paso Doble, Samba, Cha-Cha-Cha,
+Jive, Mambo) and slow ones (Slow Waltz, Tango, Slow Foxtrot, Rumba, Bachata) take turns, never the same dance twice in
+a row, a random favourite each. While it runs the button stays filled; hold it again for 3 seconds to end it. "Liste
+leeren" or starting a sequence or playlist ends it too.
+
 ### Sequenz
 Five registers of dance orders (dances, not titles). Tap tiles to build the order, "Speichern", "Start" draws a random
 favourite for every dance. Long press a register to clear it.

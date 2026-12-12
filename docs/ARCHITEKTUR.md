@@ -6,7 +6,7 @@ Status 2026-12-12. Kotlin, Jetpack Compose, one activity, no dependency-injectio
 
 | Package | Content |
 |---|---|
-| `domain` | Plain Kotlin without Android: dances and their tag aliases (`DanceType`), tempo ranges and detection (`TempoDetector`), favourite draw (`FavoritePicker`), sequences, playlists, play mode, saved queue, settings bundle and import rules (`SettingsTransfer`). Unit-tested. |
+| `domain` | Plain Kotlin without Android: dances and their tag aliases (`DanceType`), tempo ranges and detection (`TempoDetector`), favourite draw (`FavoritePicker`), dance order of the endless shuffle (`EndlessShuffle`), sequences, playlists, play mode, saved queue, settings bundle and import rules (`SettingsTransfer`). Unit-tested. |
 | `data` | Room database (`TrackEntity`, `TrackDao`), DataStore settings (`SettingsStore`), folder walk and import (`MusicScanner`, `LibraryImporter`), adding titles (`TrackAdder`), moving a title to another dance (`TrackReassigner`), settings export/import (`SettingsExchange`). |
 | `metadata` | Tag reading: a small own ID3v2 reader for MP3 (`Id3Reader`), jaudiotagger for the other formats and for writing (`TagFile`). |
 | `media` | Playback service, tempo stage (Rubber Band), waveform and tempo measurement, cover, audio outputs, Bluetooth speakers, Bluetooth settings link. |
@@ -37,6 +37,10 @@ through a `MediaController` in `PlayerViewModel`. Lock screen and notification c
 - **Saved tempo:** whenever a title becomes current, the service applies its `playSpeed = bpmSaved / originalBpm`.
 - **Queue restore:** the service saves the queue after every change, on pause, every 5 s while playing and on destroy,
   and restores it paused on the next start (titles whose files are gone are left out).
+- **Endless shuffle:** a DataStore flag (`SettingsStore.endless`). The UI only sets or clears it; the service, when it
+  is switched on, replaces the queue and plays, and on every timeline change or track change keeps 2 titles waiting
+  after the current one (dance from `EndlessShuffle`, title from `FavoritePicker`) and drops all but the last 10
+  played. So it goes on with the screen off or the app closed. `clear()`, sequences and playlists clear the flag first.
 - **Preview:** listening to a title in a list uses a second, short-lived `ExoPlayer` in the view model, so the queue
   stays as it is.
 
