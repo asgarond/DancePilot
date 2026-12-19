@@ -54,11 +54,10 @@ data class TrackEntity(
 
     /** Playing speed that turns the recording's tempo into the saved one. */
     val playSpeed: Float
-        get() {
-            val original = originalBpm ?: return 1f
-            val wanted = bpmSaved ?: return 1f
-            return (wanted / original).toFloat().coerceIn(0.5f, 2f)
-        }
+        get() = bpmSaved?.let { speedFor(it) } ?: 1f
+
+    /** Playing speed for [bpm]; 1 while the recording's own tempo is unknown. */
+    fun speedFor(bpm: Int): Float = originalBpm?.let { (bpm / it).toFloat().coerceIn(0.5f, 2f) } ?: 1f
 }
 
 data class SavedTempo(

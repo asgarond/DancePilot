@@ -69,7 +69,7 @@
     <string name="play_mode_one">Titel wiederholen</string>
     <string name="play_mode_stop">Nach diesem Titel anhalten</string>
     <string name="playback_failed">Der Titel konnte nicht abgespielt werden.</string>
-    <string name="titles_hint">Titel antippen zum Anhören, nochmal tippen stoppt. Mit ☆ markierte Titel werden bei „Sofort Tanzen“ zufällig gewählt.</string>
+    <string name="titles_hint">Titel antippen zum Anhören, nochmal tippen stoppt. Mit ☆ markierte Titel werden bei „Sofort Tanzen“ zufällig gewählt. Mit +/− stellst du das Tempo ein.</string>
     <string name="listen">Anhören</string>
     <string name="bpm_value">%1$d BPM</string>
     <string name="tempo_change">Tempo ändern</string>
@@ -101,6 +101,7 @@
     <string name="delete_title">%1$s löschen?</string>
     <string name="delete_text">Der gespeicherte Inhalt und der Name werden entfernt.</string>
     <string name="keep_screen_on">Bildschirm anlassen</string>
+    <string name="announce">Ansage</string>
     <string name="add_titles">Titel hinzufügen</string>
     <string name="add_empty">Wähle eine oder mehrere Dateien (MP3, OGG, FLAC, WAV, M4A).</string>
     <string name="add_hint">Antippen zum Anhören, dann rechts den Tanz wählen.</string>

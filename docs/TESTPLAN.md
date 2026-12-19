@@ -42,6 +42,8 @@ user or on a screenshot.
 | Galaxy A8 (Android 9, about 320 × 600 dp): lower player on short screens, plain ▶, "Downloads" label, plurals | OK (screenshots over adb) |
 | Settings transfer as a file: export, import "all" (a removed favourite came back) | OK (A53) |
 | Endless shuffle: 3-second hold, fast/slow in turn, refill on skipping, ending by holding | OK (A53, Tab) |
+| Tempo window from the title list ("+/−" next to the star) | installed on the A53 (0.2.0), released by the user |
+| Announcement of the dance at the start of a title | installed on the A53 (0.2.0), released by the user |
 | "Zuordnung ändern": Slow Waltz → Rumba → Slow Waltz with a real title | OK (A53): name, folder and genre restored, audio bit-identical to a backup |
 
 ## Open

@@ -60,6 +60,8 @@ fun SettingsScreen(
     scanState: ScanState,
     keepScreenOn: Boolean,
     onKeepScreenOn: (Boolean) -> Unit,
+    announce: Boolean,
+    onAnnounce: (Boolean) -> Unit,
     onFolderPicked: (String) -> Unit,
     onRescan: () -> Unit,
     onAddTitles: () -> Unit,
@@ -106,24 +108,8 @@ fun SettingsScreen(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .background(Brush.verticalGradient(listOf(HudColors.PanelTop, HudColors.PanelBottom)), ChamferShape(10.dp))
-                    .border(1.dp, HudColors.Line, ChamferShape(10.dp))
-                    .toggleable(value = keepScreenOn, role = Role.Switch, onValueChange = onKeepScreenOn)
-                    .heightIn(min = 52.dp)
-                    .padding(horizontal = 14.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    stringResource(R.string.keep_screen_on),
-                    color = HudColors.Text,
-                    fontSize = 16.sp,
-                    modifier = Modifier.weight(1f).padding(end = 12.dp),
-                )
-                Switch(checked = keepScreenOn, onCheckedChange = null)
-            }
+            SwitchRow(stringResource(R.string.keep_screen_on), keepScreenOn, onKeepScreenOn)
+            SwitchRow(stringResource(R.string.announce), announce, onAnnounce)
 
             Text(stringResource(R.string.music_folder_label).uppercase(), color = HudColors.Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
 
@@ -310,4 +296,27 @@ private fun Chevron(open: Boolean, tint: Color) {
 @Composable
 private fun Line(text: String, warn: Boolean) {
     Text(text, color = if (warn) HudColors.Warning else HudColors.Text, fontSize = 14.sp)
+}
+
+/** One on/off setting: label at the left, switch at the right, the whole row reacts to a tap. */
+@Composable
+private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .background(Brush.verticalGradient(listOf(HudColors.PanelTop, HudColors.PanelBottom)), ChamferShape(10.dp))
+            .border(1.dp, HudColors.Line, ChamferShape(10.dp))
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
+            .heightIn(min = 52.dp)
+            .padding(horizontal = 14.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            label,
+            color = HudColors.Text,
+            fontSize = 16.sp,
+            modifier = Modifier.weight(1f).padding(end = 12.dp),
+        )
+        Switch(checked = checked, onCheckedChange = null)
+    }
 }

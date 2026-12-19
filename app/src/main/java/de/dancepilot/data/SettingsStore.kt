@@ -74,6 +74,15 @@ class SettingsStore(private val context: Context) {
         context.settingsDataStore.edit { it[keepScreenOnKey] = value }
     }
 
+    private val announceKey = booleanPreferencesKey("announce_dance")
+
+    /** Whether a voice calls out the dance when a title starts. Off by default. */
+    val announce: Flow<Boolean> = context.settingsDataStore.data.map { it[announceKey] ?: false }
+
+    suspend fun setAnnounce(value: Boolean) {
+        context.settingsDataStore.edit { it[announceKey] = value }
+    }
+
     private val endlessKey = booleanPreferencesKey("endless_shuffle")
 
     /** The endless shuffle is on: the playback service keeps appending dances, fast and slow in turn. */

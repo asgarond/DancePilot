@@ -36,6 +36,8 @@ fun TrackRow(
     added: Boolean = false,
     /** If set, a ⟳ files the title under another dance; star and "+" are then left out. */
     onReassign: (() -> Unit)? = null,
+    /** If set, a "+/−" left of the star opens the tempo window for the title. */
+    onTempo: (() -> Unit)? = null,
 ) {
     Row(
         Modifier
@@ -94,6 +96,15 @@ fun TrackRow(
                 )
             }
         } else {
+            if (onTempo != null) {
+                HudIconButton(
+                    description = stringResource(R.string.tempo_change),
+                    onClick = onTempo,
+                    modifier = Modifier.padding(end = 8.dp),
+                ) {
+                    Text("+/−", color = HudColors.Text, fontWeight = FontWeight.Bold, fontSize = 17.sp, maxLines = 1, softWrap = false)
+                }
+            }
             HudIconButton(
                 description = stringResource(if (track.isFavorite) R.string.favorite_remove else R.string.favorite_add),
                 onClick = onFavorite,

@@ -79,6 +79,7 @@ class MainActivity : ComponentActivity() {
                 ReceiveSettings()
 
                 val keepScreenOn by settings.keepScreenOn.collectAsStateWithLifecycle()
+                val announce by settings.announce.collectAsStateWithLifecycle()
                 // Only "is something playing", so the position updates do not redraw the whole app.
                 val playing by remember(player) {
                     combine(player.state, player.previewId) { state, preview -> state.isPlaying || preview != null }
@@ -115,6 +116,8 @@ class MainActivity : ComponentActivity() {
                             scanState = scanState,
                             keepScreenOn = keepScreenOn,
                             onKeepScreenOn = settings::setKeepScreenOn,
+                            announce = announce,
+                            onAnnounce = settings::setAnnounce,
                             onFolderPicked = settings::setFolder,
                             onRescan = { folderUri?.let(settings::scan) },
                             onAddTitles = { addingTitles = true },

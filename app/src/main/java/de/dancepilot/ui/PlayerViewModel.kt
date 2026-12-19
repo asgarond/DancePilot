@@ -38,6 +38,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -105,8 +106,8 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
     /** Id of the title being previewed, or null. */
     val previewId = MutableStateFlow<Long?>(null)
 
-    /** Id of a track whose tempo could not be measured. */
-    val tempoUnknown = MutableStateFlow<Long?>(null)
+    /** Ids of tracks whose tempo could not be measured. */
+    val tempoUnknown = MutableStateFlow<Set<Long>>(emptySet())
 
     /** The current track as stored, for its tempo. */
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -148,14 +149,14 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
                     if (measured != null) {
                         dao.setBpmBase(track.id, measured)
                     } else if (range != null) {
-                        tempoUnknown.value = track.id
+                        tempoUnknown.update { it + track.id }
                     }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
                     // A file that cannot be decoded just keeps the flat lines; playing reports its own errors.
                     Log.w("DancePilot", "No waveform for track $id", e)
-                    tempoUnknown.value = id
+                    tempoUnknown.update { it + id }
                 }
             }.buffer(Channel.CONFLATED).flowOn(Dispatchers.Default)
         }
@@ -289,8 +290,11 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    /** Plays [track] for listening; the same title again stops it. The queue is paused first and stays paused. */
-    fun togglePreview(track: TrackEntity) = togglePreview(track.id, track.uri.toUri(), track.playSpeed)
+    /**
+     * Plays [track] for listening; the same title again stops it. The queue is paused first and stays paused.
+     * [speed] is set while another tempo than the saved one is being tried.
+     */
+    fun togglePreview(track: TrackEntity, speed: Float = track.playSpeed) = togglePreview(track.id, track.uri.toUri(), speed)
 
     /** Listening to a picked file that is not in the library yet; [id] only tells the rows apart. */
     fun togglePreview(id: Long, file: File) = togglePreview(id, Uri.fromFile(file), 1f)
@@ -419,14 +423,36 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    /** Lets the current track be heard at [bpm] without saving it. */
-    fun tryTempo(bpm: Int, originalBpm: Double) {
-        controller?.setPlaybackSpeed((bpm / originalBpm).toFloat().coerceIn(0.5f, 2f))
+    /**
+     * Lets a track be heard at [speed] without saving it, wherever it is loaded: as the current one of the queue, as
+     * the title being listened to, or both. Elsewhere nothing changes.
+     */
+    fun tryTempo(trackId: Long, speed: Float) {
+        if (mutableState.value.current?.trackId == trackId) controller?.setPlaybackSpeed(speed)
+        if (previewId.value == trackId) preview?.setPlaybackSpeed(speed)
     }
 
     /** Back to the saved tempo, after trying one and not saving it. */
-    fun restoreTempo(track: TrackEntity) {
-        controller?.setPlaybackSpeed(track.playSpeed)
+    fun restoreTempo(track: TrackEntity) = tryTempo(track.id, track.playSpeed)
+
+    fun observeTrack(trackId: Long): Flow<TrackEntity?> = dao.observeById(trackId)
+
+    /**
+     * Measures the tempo of a title that is not the current one, if it is still unknown. The current one is measured
+     * together with its waveform.
+     */
+    suspend fun measureTempo(trackId: Long) = withContext(Dispatchers.Default) {
+        val track = dao.byId(trackId) ?: return@withContext
+        if (track.originalBpm != null) return@withContext
+        val measured = try {
+            waveforms.load(track, tempoRange(DanceType.fromCode(track.danceCode))) { }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w("DancePilot", "No tempo for track $trackId", e)
+            null
+        }
+        if (measured != null) dao.setBpmBase(trackId, measured) else tempoUnknown.update { it + trackId }
     }
 
     fun saveTempo(trackId: Long, bpm: Int) {

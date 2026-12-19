@@ -41,7 +41,8 @@ user's wish. Titles whose genre names no dance are counted in the settings and l
 ## Original tempo
 
 1. The `TBPM` value, if it lies between 40 and 260.
-2. Otherwise the tempo measured by the app (`bpmBase`), stored in the database after the first play.
+2. Otherwise the tempo measured by the app (`bpmBase`), stored in the database after the first play, or when the
+   tempo window is opened from the title list.
 
 **Measurement** (`TempoDetector`): the title is decoded once (together with the waveform). Every 10 ms the energy of the
 bass (low pass at about 150 Hz) and of the rest is noted; rises of that energy mark note onsets. The autocorrelation of
@@ -51,7 +52,9 @@ Each range spans less than a factor of two, so half and double tempo cannot be c
 
 ## Changing and saving the tempo
 
-- The tempo window steps in 1 BPM, limited to 70–130 % of the original tempo.
+- The tempo window opens from the player (current title) or with "+/−" next to the star in the title list of a dance
+  (any title; "Anhören" plays it at the chosen tempo).
+- It steps in 1 BPM, limited to 70–130 % of the original tempo.
 - The change is heard at once: `playSpeed = wanted / original`, applied by Rubber Band (R3 engine) with the pitch
   unchanged. The player as a whole accepts 0.5–2.0.
 - "Speichern" stores `bpmSaved` in the database. From then on the title always plays at that tempo, in every mode.

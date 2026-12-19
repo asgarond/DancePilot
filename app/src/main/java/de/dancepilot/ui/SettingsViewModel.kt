@@ -44,6 +44,13 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch { store.setKeepScreenOn(value) }
     }
 
+    val announce: StateFlow<Boolean> =
+        store.announce.stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    fun setAnnounce(value: Boolean) {
+        viewModelScope.launch { store.setAnnounce(value) }
+    }
+
     private val _scanState = MutableStateFlow<ScanState>(ScanState.Idle)
     val scanState: StateFlow<ScanState> = _scanState
 

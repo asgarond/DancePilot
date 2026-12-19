@@ -71,7 +71,13 @@ queue. "Start" plays exactly these titles.
 ### Player
 Times, the saved tempo, the waveform (tap or drag to jump), back, play/pause, stop, next and the play mode
 (play all → repeat one → stop after each title). "+/−" opens the tempo window: minus/plus change the tempo at once with
-the pitch unchanged, "Speichern" keeps it for this title, closing without saving goes back.
+the pitch unchanged, "Speichern" keeps it for this title, closing without saving goes back. The
+title list of a dance has the same "+/−" next to each star.
+
+### Announcement
+"Ansage" in the settings lets a voice call out the dance when a title starts; the music is turned down meanwhile. The
+recordings are licensed and not in this repository: put your own as `app/src/main/assets/announce/<code>.mp3` (SWZ, TGO,
+VWZ, ...). Without them the app works, but stays silent here.
 
 ### Speakers
 The speaker symbol next to the gear is blue while an external output (Bluetooth speaker, Ultimate Ears included, cable,
