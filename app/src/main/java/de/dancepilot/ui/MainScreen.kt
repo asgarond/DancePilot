@@ -99,6 +99,13 @@ fun MainScreen(folderUri: String?, library: LibraryViewModel, player: PlayerView
     val titlesDance = DanceType.fromCode(titlesFor)
     BackHandler(enabled = titlesDance != null) { titlesFor = null }
     var tempoOpen by rememberSaveable { mutableStateOf(false) }
+    // Id of the title whose tempo is being set from the title list, or null.
+    var tempoFor by rememberSaveable { mutableStateOf<Long?>(null) }
+    // Only one tempo window at a time.
+    val openPlayerTempo = {
+        tempoFor = null
+        tempoOpen = true
+    }
     val speakers: SpeakerViewModel = viewModel()
     val external by speakers.external.collectAsStateWithLifecycle()
     var speakersOpen by rememberSaveable { mutableStateOf(false) }
@@ -130,6 +137,7 @@ fun MainScreen(folderUri: String?, library: LibraryViewModel, player: PlayerView
                                 onClick = {
                                     mode = index
                                     titlesFor = null
+                                    tempoFor = null
                                 },
                                 selected = mode == index,
                                 maxLines = 2,
@@ -159,6 +167,10 @@ fun MainScreen(folderUri: String?, library: LibraryViewModel, player: PlayerView
                                     player = player,
                                     onBack = { titlesFor = null },
                                     playlist = if (mode == 2) playlists else null,
+                                    onTempo = {
+                                        tempoOpen = false
+                                        tempoFor = it.id
+                                    },
                                     modifier = Modifier.padding(bottom = 8.dp),
                                 )
                             } else if (mode == 0) {
@@ -190,17 +202,18 @@ fun MainScreen(folderUri: String?, library: LibraryViewModel, player: PlayerView
                             }
                         }
                         // Lies over the list and the tiles; the player below stays usable.
+                        tempoFor?.let { TempoPopup(player, it, fromList = true, onClose = { tempoFor = null }) }
                         if (tempoOpen) TempoPopup(player, onClose = { tempoOpen = false })
                     }
                 }
                 if (wide) {
                     Row(Modifier.fillMaxWidth().weight(1f)) {
                         Column(Modifier.weight(0.62f).fillMaxHeight()) { ModesAndContent() }
-                        PlayerBar(player, onTempo = { tempoOpen = true }, side = true, modifier = Modifier.weight(0.38f))
+                        PlayerBar(player, onTempo = openPlayerTempo, side = true, modifier = Modifier.weight(0.38f))
                     }
                 } else {
                     ModesAndContent()
-                    PlayerBar(player, onTempo = { tempoOpen = true })
+                    PlayerBar(player, onTempo = openPlayerTempo)
                 }
             }
         }

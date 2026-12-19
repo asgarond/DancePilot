@@ -45,6 +45,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 @OptIn(UnstableApi::class)
 class PlaybackService : MediaSessionService() {
     private var session: MediaSession? = null
+    private var announcer: DanceAnnouncer? = null
     private val scope: CoroutineScope = MainScope()
 
     override fun onCreate() {
@@ -81,6 +82,12 @@ class PlaybackService : MediaSessionService() {
                         .collect { player.setPlaybackSpeed(it) }
                 }
             }
+        }
+
+        val voice = DanceAnnouncer(this, player).also { announcer = it }
+        player.addListener(voice)
+        scope.launch(Dispatchers.Main) {
+            SettingsStore(applicationContext).announce.distinctUntilChanged().collect { voice.enabled = it }
         }
 
         restoreQueue(player)
@@ -234,6 +241,8 @@ class PlaybackService : MediaSessionService() {
             }
         }
         scope.cancel()
+        announcer?.release()
+        announcer = null
         session?.run {
             player.release()
             release()

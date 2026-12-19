@@ -3,7 +3,7 @@
 Offline Android music player for dance evenings: titles sorted by dance, random favourites per dance, stored dance
 orders and playlists, live tempo change without pitch change, and a stereo waveform. The app's language is German.
 
-Status 2026-12-12, version 0.1.0 (debug builds only so far).
+Status 2026-12-19, version 0.3.0 (debug builds only so far).
 
 ## Build and install
 
@@ -41,7 +41,12 @@ The app has no internet permission.
 1. Settings (gear, top right) → "Musikordner auswählen" → pick the folder with the music.
 2. The app reads all files. A title belongs to a dance through its **genre tag** (e.g. "Slow Waltz", "Wiener Walzer",
    "Cha Cha"); titles without a recognised dance are counted but not listed. See [docs/BPM_UND_TAGS.md](docs/BPM_UND_TAGS.md).
-3. Long press a dance tile to see all its titles; set favourites with the star. Only favourites are drawn at random.
+   Without a dance in the tag, the start of the file name counts ("Rumba - Title - Artist.mp3", also "RBA - ..."), then
+   the name of the folder.
+3. After choosing the folder the app offers to tidy it: missing dance folders are created, recognised titles move into
+   the folder of their dance, are renamed to "Dance - Title - Artist" and get the dance as genre tag. Nothing changes
+   without a confirmation.
+4. Long press a dance tile to see all its titles; set favourites with the star. Only favourites are drawn at random.
 
 ## Using the app
 
@@ -71,7 +76,13 @@ queue. "Start" plays exactly these titles.
 ### Player
 Times, the saved tempo, the waveform (tap or drag to jump), back, play/pause, stop, next and the play mode
 (play all → repeat one → stop after each title). "+/−" opens the tempo window: minus/plus change the tempo at once with
-the pitch unchanged, "Speichern" keeps it for this title, closing without saving goes back.
+the pitch unchanged, "Speichern" keeps it for this title, closing without saving goes back. The
+title list of a dance has the same "+/−" next to each star.
+
+### Announcement
+"Ansage" in the settings lets a voice call out the dance when a title starts; the music is turned down meanwhile. The
+recordings are licensed and not in this repository: put your own as `app/src/main/assets/announce/<code>.mp3` (SWZ, TGO,
+VWZ, ...). Without them the app works, but stays silent here.
 
 ### Speakers
 The speaker symbol next to the gear is blue while an external output (Bluetooth speaker, Ultimate Ears included, cable,

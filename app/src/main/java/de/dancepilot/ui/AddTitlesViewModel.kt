@@ -33,7 +33,10 @@ data class AddState(
     val loading: Boolean = false,
     /** Picked files that could not be taken over. */
     val rejected: Int = 0,
-)
+) {
+    /** Titles still to be saved whose tag or file name names the dance. */
+    val recognised get() = items.filter { it.storedAs == null && !it.saving && it.candidate.suggestion != null }
+}
 
 /** The "add titles" screen: picked files wait here until each one has its dance. */
 class AddTitlesViewModel(application: Application) : AndroidViewModel(application) {
@@ -77,23 +80,36 @@ class AddTitlesViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     fun store(treeUri: String, id: Long, dance: DanceType, title: String, artist: String) {
+        viewModelScope.launch { storeNow(treeUri, id, dance, title, artist) }
+    }
+
+    /** Saves every title whose dance was recognised, one after the other, under that dance. */
+    fun storeRecognised(treeUri: String) {
+        val ids = mutableState.value.recognised.map { it.id }
+        viewModelScope.launch {
+            for (id in ids) {
+                val candidate = mutableState.value.items.firstOrNull { it.id == id }?.candidate ?: continue
+                storeNow(treeUri, id, candidate.suggestion ?: continue, candidate.title, candidate.artist)
+            }
+        }
+    }
+
+    private suspend fun storeNow(treeUri: String, id: Long, dance: DanceType, title: String, artist: String) {
         val item = mutableState.value.items.firstOrNull { it.id == id } ?: return
         if (item.saving || item.storedAs != null) return
         change(id) { it.copy(saving = true, failed = false) }
-        viewModelScope.launch {
-            val ok = withContext(Dispatchers.IO) {
-                runCatching { adder.store(Uri.parse(treeUri), item.candidate, dance, title, artist) }
-                    .onFailure { Log.w("DancePilot", "Cannot save ${item.candidate.originalName}", it) }
-                    .isSuccess
-            }
-            change(id) {
-                it.copy(
-                    saving = false,
-                    failed = !ok,
-                    storedAs = if (ok) dance else null,
-                    candidate = if (ok) it.candidate.copy(title = title.trim(), artist = artist.trim()) else it.candidate,
-                )
-            }
+        val ok = withContext(Dispatchers.IO) {
+            runCatching { adder.store(Uri.parse(treeUri), item.candidate, dance, title, artist) }
+                .onFailure { Log.w("DancePilot", "Cannot save ${item.candidate.originalName}", it) }
+                .isSuccess
+        }
+        change(id) {
+            it.copy(
+                saving = false,
+                failed = !ok,
+                storedAs = if (ok) dance else null,
+                candidate = if (ok) it.candidate.copy(title = title.trim(), artist = artist.trim()) else it.candidate,
+            )
         }
     }
 

@@ -43,6 +43,17 @@ class TagFileTest {
     }
 
     @Test
+    fun filingWritesTheGenreAndOnlyFillsGaps() {
+        for (extension in listOf("mp3", "ogg", "flac", "wav", "m4a")) {
+            val file = sample(extension)
+            TagFile.write(file, "Perfect", "", "Album", "Pop")
+            TagFile.writeDance(file, "Rumba", "Other", "Ed Sheeran")
+            val tags = TagFile.read(file)
+            assertEquals(extension, listOf("Perfect", "Ed Sheeran", "Album", "Rumba"), listOf(tags.title, tags.artist, tags.album, tags.genre))
+        }
+    }
+
+    @Test
     fun anEmptyArtistLeavesNoArtistTag() {
         val file = sample("mp3")
         TagFile.write(file, "The one", "", "Tanzmusik", "Slow Waltz")

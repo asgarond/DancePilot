@@ -54,14 +54,14 @@ class TrackAdder(private val context: Context, private val db: AppDatabase) {
     suspend fun store(treeUri: Uri, candidate: Candidate, dance: DanceType, title: String, artist: String): String {
         val existing = dao.byDance(dance.code)
         // The word the library already uses for this dance, for example "Walzer" for the Viennese Waltz.
-        val word = wordFor(existing, dance)
+        val word = TrackMover(context).wordFor(existing, dance)
         val fileName = TrackName.build(word, title, artist, candidate.file.extension)
 
         val tagged = File(staging, "tagged.${candidate.file.extension}")
         candidate.file.copyTo(tagged, overwrite = true)
         try {
             TagFile.write(tagged, title.trim(), artist.trim(), ALBUM, word)
-            val folder = folderFor(treeUri, existing, word)
+            val folder = DanceFolders(context).of(treeUri, dance)
             // The neutral type keeps the provider from changing the extension.
             val created = DocumentsContract.createDocument(context.contentResolver, folder, "application/octet-stream", fileName)
                 ?: throw IOException("Cannot create $fileName")
@@ -81,38 +81,6 @@ class TrackAdder(private val context: Context, private val db: AppDatabase) {
     fun discard(candidate: Candidate) {
         candidate.file.delete()
     }
-
-    /** Where this dance's titles already are; otherwise a folder named after the dance, created if needed. */
-    internal fun folderFor(treeUri: Uri, existing: List<TrackEntity>, word: String): Uri {
-        val rootId = DocumentsContract.getTreeDocumentId(treeUri)
-        val usual = existing
-            .mapNotNull { runCatching { DocumentsContract.getDocumentId(Uri.parse(it.uri)) }.getOrNull() }
-            // Only entries below the folder that is chosen now.
-            .filter { it.startsWith(rootId) }
-            .map { it.substringBeforeLast('/') }
-            .groupingBy { it }
-            .eachCount()
-            .maxByOrNull { it.value }?.key
-        if (usual != null) return DocumentsContract.buildDocumentUriUsingTree(treeUri, usual)
-
-        val root = DocumentsContract.buildDocumentUriUsingTree(treeUri, rootId)
-        val children = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, rootId)
-        val columns = arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME)
-        context.contentResolver.query(children, columns, null, null, null)?.use { c ->
-            while (c.moveToNext()) {
-                if (c.getString(1).equals(word, ignoreCase = true)) {
-                    return DocumentsContract.buildDocumentUriUsingTree(treeUri, c.getString(0))
-                }
-            }
-        }
-        return DocumentsContract.createDocument(context.contentResolver, root, DocumentsContract.Document.MIME_TYPE_DIR, word)
-            ?: throw IOException("Cannot create the folder $word")
-    }
-
-    /** The word the library already uses for this dance (e.g. "Walzer"), or the default one. */
-    internal fun wordFor(existing: List<TrackEntity>, dance: DanceType): String =
-        existing.mapNotNull { it.genreRaw }.groupingBy { it }.eachCount().maxByOrNull { it.value }?.key
-            ?: TrackName.defaultWord(dance)
 
     private suspend fun addToLibrary(
         treeUri: Uri,

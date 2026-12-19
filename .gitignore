@@ -22,3 +22,6 @@ build*.log
 
 # Third-party design reference screenshots (not ours)
 docs/Designs/
+
+# Voice recordings of the dance announcement: licensed material, not published
+app/src/main/assets/announce/

@@ -50,6 +50,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import de.dancepilot.BuildConfig
 import de.dancepilot.R
 import de.dancepilot.data.MusicFolder
 
@@ -60,6 +61,8 @@ fun SettingsScreen(
     scanState: ScanState,
     keepScreenOn: Boolean,
     onKeepScreenOn: (Boolean) -> Unit,
+    announce: Boolean,
+    onAnnounce: (Boolean) -> Unit,
     onFolderPicked: (String) -> Unit,
     onRescan: () -> Unit,
     onAddTitles: () -> Unit,
@@ -106,24 +109,8 @@ fun SettingsScreen(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .background(Brush.verticalGradient(listOf(HudColors.PanelTop, HudColors.PanelBottom)), ChamferShape(10.dp))
-                    .border(1.dp, HudColors.Line, ChamferShape(10.dp))
-                    .toggleable(value = keepScreenOn, role = Role.Switch, onValueChange = onKeepScreenOn)
-                    .heightIn(min = 52.dp)
-                    .padding(horizontal = 14.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    stringResource(R.string.keep_screen_on),
-                    color = HudColors.Text,
-                    fontSize = 16.sp,
-                    modifier = Modifier.weight(1f).padding(end = 12.dp),
-                )
-                Switch(checked = keepScreenOn, onCheckedChange = null)
-            }
+            SwitchRow(stringResource(R.string.keep_screen_on), keepScreenOn, onKeepScreenOn)
+            SwitchRow(stringResource(R.string.announce), announce, onAnnounce)
 
             Text(stringResource(R.string.music_folder_label).uppercase(), color = HudColors.Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
 
@@ -235,6 +222,16 @@ fun SettingsScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
             Text(stringResource(R.string.transfer_hint), color = HudColors.TextDim, fontSize = 13.sp)
+
+            Text(
+                stringResource(R.string.about_section).uppercase(),
+                color = HudColors.Accent,
+                fontWeight = FontWeight.Bold,
+                fontSize = 13.sp,
+                modifier = Modifier.padding(top = 12.dp),
+            )
+            Text(stringResource(R.string.about_version, BuildConfig.VERSION_NAME), color = HudColors.Text, fontSize = 14.sp)
+            Text(stringResource(R.string.about_developer), color = HudColors.Text, fontSize = 14.sp)
         }
     }
 }
@@ -283,7 +280,9 @@ private fun ScanSummary(state: ScanState) {
                 Line(stringResource(R.string.scan_none, pluralStringResource(R.plurals.in_folders, r.folderCount, r.folderCount)), warn = true)
             } else {
                 Line(stringResource(R.string.scan_done, pluralStringResource(R.plurals.music_files, r.mp3Count, r.mp3Count), pluralStringResource(R.plurals.in_folders, r.folderCount, r.folderCount)), warn = false)
-                Line(pluralStringResource(R.plurals.scan_with_dance, r.withDance, r.withDance), warn = false)
+                Line(pluralStringResource(R.plurals.scan_by_tag, r.byTag, r.byTag), warn = false)
+                if (r.byFileName > 0) Line(pluralStringResource(R.plurals.scan_by_file_name, r.byFileName, r.byFileName), warn = false)
+                if (r.byFolder > 0) Line(pluralStringResource(R.plurals.scan_by_folder, r.byFolder, r.byFolder), warn = false)
                 if (r.withoutDance > 0) Line(pluralStringResource(R.plurals.scan_without_dance, r.withoutDance, r.withoutDance), warn = true)
                 if (r.tagErrors > 0) Line(pluralStringResource(R.plurals.scan_tag_errors, r.tagErrors, r.tagErrors), warn = true)
             }
@@ -310,4 +309,27 @@ private fun Chevron(open: Boolean, tint: Color) {
 @Composable
 private fun Line(text: String, warn: Boolean) {
     Text(text, color = if (warn) HudColors.Warning else HudColors.Text, fontSize = 14.sp)
+}
+
+/** One on/off setting: label at the left, switch at the right, the whole row reacts to a tap. */
+@Composable
+private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .background(Brush.verticalGradient(listOf(HudColors.PanelTop, HudColors.PanelBottom)), ChamferShape(10.dp))
+            .border(1.dp, HudColors.Line, ChamferShape(10.dp))
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
+            .heightIn(min = 52.dp)
+            .padding(horizontal = 14.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            label,
+            color = HudColors.Text,
+            fontSize = 16.sp,
+            modifier = Modifier.weight(1f).padding(end = 12.dp),
+        )
+        Switch(checked = checked, onCheckedChange = null)
+    }
 }

@@ -38,6 +38,9 @@ enum class DanceType(val code: String, val label: String, val group: DanceGroup,
 
         fun fromCode(code: String?): DanceType? = entries.firstOrNull { it.code == code }
 
+        /** The dance a file or folder name spells out, as in the genre tag or by its tile code ("RBA"). */
+        fun fromName(text: String): DanceType? = fromGenre(text) ?: fromCode(text.trim().uppercase())
+
         /**
          * Finds the dance named in a genre tag value, or null if the value names none. A tag may hold several
          * values (separated by NUL, ";" or "/"); the first one that names a dance wins.

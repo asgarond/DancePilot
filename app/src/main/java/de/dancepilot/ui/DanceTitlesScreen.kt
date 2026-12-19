@@ -31,7 +31,8 @@ import de.dancepilot.domain.DanceType
 
 /**
  * All titles of one dance over the full width, with a back button. It covers the area between the mode buttons and
- * the player. Tapping a title listens to it, tapping again stops; favourites are set with the star. Opened from the
+ * the player. Tapping a title listens to it, tapping again stops; favourites are set with the star, the tempo with
+ * "+/−" beside it. Opened from the
  * playlist tab ([playlist] set), every title has a "+" to add it instead of the star.
  */
 @Composable
@@ -44,6 +45,8 @@ fun DanceTitlesScreen(
     playlist: PlaylistViewModel? = null,
     /** Set when opened from "Zuordnung ändern": every title gets a ⟳ to file it under another dance. */
     onReassign: ((TrackEntity) -> Unit)? = null,
+    /** Opens the tempo window for a title; shown next to the star. */
+    onTempo: ((TrackEntity) -> Unit)? = null,
 ) {
     val playlistState = playlist?.state?.collectAsStateWithLifecycle()?.value
     val listeningTo by player.previewId.collectAsStateWithLifecycle()
@@ -95,6 +98,7 @@ fun DanceTitlesScreen(
                         onAdd = playlist?.let { { it.toggle(track.id) } },
                         added = playlistState?.shown?.trackIds?.contains(track.id) == true,
                         onReassign = onReassign?.let { { it(track) } },
+                        onTempo = onTempo?.let { { it(track) } },
                     )
                     Box(Modifier.fillMaxWidth().height(1.dp).background(HudColors.Line.copy(alpha = 0.35f)))
                 }

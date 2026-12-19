@@ -35,6 +35,8 @@ through a `MediaController` in `PlayerViewModel`. Lock screen and notification c
   real-time, channels together); the start delay is skipped so the music does not shift. Near speed 1 the stage passes
   the audio through untouched.
 - **Saved tempo:** whenever a title becomes current, the service applies its `playSpeed = bpmSaved / originalBpm`.
+- **Announcement:** `DanceAnnouncer` listens to the service's player and plays `assets/announce/<code>.mp3` in a second
+  player without audio focus when a title starts; the music volume is turned down meanwhile. Missing files are skipped.
 - **Queue restore:** the service saves the queue after every change, on pause, every 5 s while playing and on destroy,
   and restores it paused on the next start (titles whose files are gone are left out).
 - **Endless shuffle:** a DataStore flag (`SettingsStore.endless`). The UI only sets or clears it; the service, when it

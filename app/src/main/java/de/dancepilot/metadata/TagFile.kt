@@ -56,11 +56,14 @@ object TagFile {
         audio.commit()
     }
 
-    /** Writes only the genre; every other tag stays as it is. */
-    fun writeGenre(file: File, genre: String) {
+    /** Writes the genre, and title and artist only where the file has none; every other tag stays as it is. */
+    fun writeDance(file: File, genre: String, title: String, artist: String?) {
         libraryLog.level = Level.OFF
         val audio = AudioFileIO.read(file)
-        audio.tagOrCreateAndSetDefault.setField(FieldKey.GENRE, genre)
+        val tag = audio.tagOrCreateAndSetDefault
+        tag.setField(FieldKey.GENRE, genre)
+        if (title.isNotBlank() && tag.value(FieldKey.TITLE) == null) tag.setField(FieldKey.TITLE, title)
+        if (!artist.isNullOrBlank() && tag.value(FieldKey.ARTIST) == null) tag.setField(FieldKey.ARTIST, artist)
         audio.commit()
     }
 

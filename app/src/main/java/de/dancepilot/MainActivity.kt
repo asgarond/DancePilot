@@ -33,6 +33,7 @@ import de.dancepilot.ui.DancePilotTheme
 import de.dancepilot.ui.HudBackground
 import de.dancepilot.ui.LibraryViewModel
 import de.dancepilot.ui.MainScreen
+import de.dancepilot.ui.OrganizeDialog
 import de.dancepilot.ui.PlayerViewModel
 import de.dancepilot.ui.ReassignScreen
 import de.dancepilot.ui.ReassignViewModel
@@ -79,6 +80,7 @@ class MainActivity : ComponentActivity() {
                 ReceiveSettings()
 
                 val keepScreenOn by settings.keepScreenOn.collectAsStateWithLifecycle()
+                val announce by settings.announce.collectAsStateWithLifecycle()
                 // Only "is something playing", so the position updates do not redraw the whole app.
                 val playing by remember(player) {
                     combine(player.state, player.previewId) { state, preview -> state.isPlaying || preview != null }
@@ -115,6 +117,8 @@ class MainActivity : ComponentActivity() {
                             scanState = scanState,
                             keepScreenOn = keepScreenOn,
                             onKeepScreenOn = settings::setKeepScreenOn,
+                            announce = announce,
+                            onAnnounce = settings::setAnnounce,
                             onFolderPicked = settings::setFolder,
                             onRescan = { folderUri?.let(settings::scan) },
                             onAddTitles = { addingTitles = true },
@@ -133,6 +137,7 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                     TransferDialogs(transfer)
+                    OrganizeDialog(settings, onMoved = player::refreshTrack)
                 }
             }
         }
