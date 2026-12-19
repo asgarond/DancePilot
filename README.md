@@ -3,7 +3,7 @@
 Offline Android music player for dance evenings: titles sorted by dance, random favourites per dance, stored dance
 orders and playlists, live tempo change without pitch change, and a stereo waveform. The app's language is German.
 
-Status 2026-12-12, version 0.1.0 (debug builds only so far).
+Status 2026-12-19, version 0.2.0 (debug builds only so far).
 
 ## Build and install
 
