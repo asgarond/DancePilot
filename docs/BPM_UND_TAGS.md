@@ -36,7 +36,19 @@ spaces collapsed) and takes the first part that matches an alias:
 | BCT | Bachata | bachata | 105–150 |
 
 A plain "Walzer" means Viennese Waltz (the user's decision, 2026-11-22). Paso Doble sits in the Standard column at the
-user's wish. Titles whose genre names no dance are counted in the settings and left out of the lists.
+user's wish. Titles whose dance is not recognised are counted in the settings and left out of the lists.
+
+If the genre names no dance, `DanceFinder` looks at the file name up to the first " - " (a leading track number is
+skipped) and then at the folder names, the nearest first. Both accept the aliases above and the codes. A dance word
+elsewhere in the name does not count ("Mambo No. 5").
+
+## Tidying a newly chosen folder
+
+`FolderOrganizer` runs only after "Musikordner auswählen" and only after a confirmation. It creates the missing ones of
+the twelve dance folders (beside existing ones), and moves, renames and tags every recognised title that does not follow
+"<dance folder>/Dance - Title - Artist" yet (`Filing`). Title and artist come from the tags, gaps from the file name; a
+genre like "Pop" is replaced by the dance. `TrackMover` writes the new file completely and checks its size before the old
+one is deleted. "Titel hinzufügen" creates missing dance folders too, and saves all recognised titles with one tap.
 
 ## Original tempo
 
@@ -68,7 +80,7 @@ Each range spans less than a factor of two, so half and double tempo cannot be c
   live in the database only; the transfer to another device carries favourites and saved tempos, the other device
   measures on its own (see [ARCHITEKTUR.md](ARCHITEKTUR.md)).
 - **"Zuordnung ändern"** (settings) files a title under another dance, after a confirmation: `TrackReassigner` copies
-  the file, rewrites **only the genre** (`TagFile.writeGenre`, with the word the library uses for the new dance),
+  the file, rewrites the genre and fills a missing title or artist (`TagFile.writeDance`, with the word the library uses for the new dance),
   writes it into that dance's folder (the same lookup as "Titel hinzufügen"; a name in the scheme
   `Dance - Title - Artist.ext` gets the new dance word, other names stay), updates the database row in place (same id,
   so favourite, saved tempo and playlists stay) and only then deletes the old file. If the delete fails, the app says

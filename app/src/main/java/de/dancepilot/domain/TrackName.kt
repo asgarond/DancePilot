@@ -34,7 +34,7 @@ object TrackName {
             .replace(Regex("\\s+"), " ")
             .trim()
         val parts = base.split(Regex(" [-–—](?: |$)")).map { it.trim() }
-        val dance = DanceType.fromGenre(parts.first())
+        val dance = DanceType.fromName(parts.first())
         return when {
             dance != null && parts.size >= 2 -> NameGuess(parts[1], parts.drop(2).joinToString(" - ").trim(), dance)
             parts.size >= 2 -> NameGuess(parts.drop(1).joinToString(" - ").trim(), parts[0], null)

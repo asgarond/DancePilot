@@ -50,6 +50,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import de.dancepilot.BuildConfig
 import de.dancepilot.R
 import de.dancepilot.data.MusicFolder
 
@@ -221,6 +222,16 @@ fun SettingsScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
             Text(stringResource(R.string.transfer_hint), color = HudColors.TextDim, fontSize = 13.sp)
+
+            Text(
+                stringResource(R.string.about_section).uppercase(),
+                color = HudColors.Accent,
+                fontWeight = FontWeight.Bold,
+                fontSize = 13.sp,
+                modifier = Modifier.padding(top = 12.dp),
+            )
+            Text(stringResource(R.string.about_version, BuildConfig.VERSION_NAME), color = HudColors.Text, fontSize = 14.sp)
+            Text(stringResource(R.string.about_developer), color = HudColors.Text, fontSize = 14.sp)
         }
     }
 }
@@ -269,7 +280,9 @@ private fun ScanSummary(state: ScanState) {
                 Line(stringResource(R.string.scan_none, pluralStringResource(R.plurals.in_folders, r.folderCount, r.folderCount)), warn = true)
             } else {
                 Line(stringResource(R.string.scan_done, pluralStringResource(R.plurals.music_files, r.mp3Count, r.mp3Count), pluralStringResource(R.plurals.in_folders, r.folderCount, r.folderCount)), warn = false)
-                Line(pluralStringResource(R.plurals.scan_with_dance, r.withDance, r.withDance), warn = false)
+                Line(pluralStringResource(R.plurals.scan_by_tag, r.byTag, r.byTag), warn = false)
+                if (r.byFileName > 0) Line(pluralStringResource(R.plurals.scan_by_file_name, r.byFileName, r.byFileName), warn = false)
+                if (r.byFolder > 0) Line(pluralStringResource(R.plurals.scan_by_folder, r.byFolder, r.byFolder), warn = false)
                 if (r.withoutDance > 0) Line(pluralStringResource(R.plurals.scan_without_dance, r.withoutDance, r.withoutDance), warn = true)
                 if (r.tagErrors > 0) Line(pluralStringResource(R.plurals.scan_tag_errors, r.tagErrors, r.tagErrors), warn = true)
             }

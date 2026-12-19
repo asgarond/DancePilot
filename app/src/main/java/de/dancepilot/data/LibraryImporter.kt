@@ -3,7 +3,9 @@ package de.dancepilot.data
 import android.content.Context
 import android.net.Uri
 import androidx.room.withTransaction
-import de.dancepilot.domain.DanceType
+import de.dancepilot.domain.DanceFinder
+import de.dancepilot.domain.DanceSource
+import de.dancepilot.domain.TrackName
 import de.dancepilot.metadata.Id3Reader
 import de.dancepilot.metadata.Id3Tags
 import de.dancepilot.metadata.TagFile
@@ -15,7 +17,11 @@ data class LibraryResult(
     val folderCount: Int,
     val otherAudioCount: Int,
     /** Files whose genre tag names a dance. */
-    val withDance: Int,
+    val byTag: Int,
+    /** Files without a dance in the tag, filed by their name. */
+    val byFileName: Int,
+    /** Files without a dance in tag and name, filed by their folder. */
+    val byFolder: Int,
     /** Files without a recognised dance: kept in the database but ignored in the lists. */
     val withoutDance: Int,
     /** Files whose tag could not be read at all. */
@@ -38,35 +44,54 @@ class LibraryImporter(private val context: Context, private val db: AppDatabase)
     ): LibraryResult {
         val content = MusicScanner.walk(context, treeUri, onWalk)
         val scanId = System.currentTimeMillis()
-        var withDance = 0
-        var withoutDance = 0
+        val found = mutableMapOf<DanceSource?, Int>()
         var tagErrors = 0
         val total = content.files.size
         content.files.chunked(BATCH).forEachIndexed { batchIndex, batch ->
             db.withTransaction {
                 for (file in batch) {
                     val result = upsert(file, scanId)
-                    if (result.hasDance) withDance++ else withoutDance++
+                    found.merge(result.source, 1, Int::plus)
                     if (result.tagError) tagErrors++
                 }
             }
             onTags(minOf((batchIndex + 1) * BATCH, total), total)
         }
         dao.finishScan(scanId)
-        return LibraryResult(total, content.folderCount, content.otherAudioCount, withDance, withoutDance, tagErrors)
+        return LibraryResult(
+            mp3Count = total,
+            folderCount = content.folderCount,
+            otherAudioCount = content.otherAudioCount,
+            byTag = found[DanceSource.TAG] ?: 0,
+            byFileName = found[DanceSource.FILE_NAME] ?: 0,
+            byFolder = found[DanceSource.FOLDER] ?: 0,
+            withoutDance = found[null] ?: 0,
+            tagErrors = tagErrors,
+        )
     }
 
-    private class Upsert(val hasDance: Boolean, val tagError: Boolean)
+    /** [source] is null if no dance was found. */
+    private class Upsert(val source: DanceSource?, val tagError: Boolean)
 
     private suspend fun upsert(file: FileEntry, scanId: Long): Upsert {
         val key = file.uri.toString()
         val existing = dao.byUri(key)
         if (existing != null && existing.sizeBytes == file.sizeBytes && existing.modifiedMs == file.modifiedMs) {
-            // The app may know more dances than at the last scan, so the stored genre is matched again.
-            val code = DanceType.fromGenre(existing.genreRaw)?.code
-            if (code != existing.danceCode) dao.update(existing.copy(danceCode = code))
+            // The app may recognise more than at the last scan, so the dance is looked up again.
+            val found = DanceFinder.find(existing.genreRaw, file.name, file.folders)
+            if (found?.dance?.code != existing.danceCode) {
+                val untitled = existing.title == file.name.substringBeforeLast('.')
+                val guess = TrackName.guess(file.name)
+                dao.update(
+                    existing.copy(
+                        danceCode = found?.dance?.code,
+                        title = if (untitled) guess.title else existing.title,
+                        artist = existing.artist ?: guess.artist.ifEmpty { null }.takeIf { untitled },
+                    ),
+                )
+            }
             dao.markSeen(existing.id, scanId)
-            return Upsert(code != null, tagError = false)
+            return Upsert(found?.source, tagError = false)
         }
         var tagError = false
         val tags = try {
@@ -75,15 +100,17 @@ class LibraryImporter(private val context: Context, private val db: AppDatabase)
             tagError = true
             Id3Tags()
         }
-        val dance = DanceType.fromGenre(tags.genre)
+        val found = DanceFinder.find(tags.genre, file.name, file.folders)
+        // Without a title tag the file name tells title and artist, unless the tag alone was enough to file it.
+        val guess = TrackName.guess(file.name).takeIf { tags.title == null && found != null && found.source != DanceSource.TAG }
         val track = TrackEntity(
             id = existing?.id ?: 0,
             uri = key,
             fileName = file.name,
-            title = tags.title ?: file.name.substringBeforeLast('.'),
-            artist = tags.artist,
+            title = tags.title ?: guess?.title ?: file.name.substringBeforeLast('.'),
+            artist = tags.artist ?: guess?.artist?.ifEmpty { null },
             album = tags.album,
-            danceCode = dance?.code,
+            danceCode = found?.dance?.code,
             genreRaw = tags.genre,
             bpmTag = tags.bpm,
             sizeBytes = file.sizeBytes,
@@ -95,7 +122,7 @@ class LibraryImporter(private val context: Context, private val db: AppDatabase)
             bpmSaved = existing?.bpmSaved,
         )
         if (existing == null) dao.insert(track) else dao.update(track)
-        return Upsert(dance != null, tagError)
+        return Upsert(found?.source, tagError)
     }
 
     /** MP3 tags are read straight from the stream; the other formats need a temporary copy for the tag library. */

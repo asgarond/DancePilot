@@ -84,6 +84,19 @@ fun AddTitlesScreen(
                     compact = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
+                val recognised = state.recognised.size
+                if (recognised > 0) {
+                    HudButton(
+                        label = stringResource(R.string.add_all, recognised),
+                        onClick = {
+                            player.stopPreview()
+                            titles.storeRecognised(treeUri)
+                        },
+                        maxLines = 2,
+                        compact = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
                 if (state.loading) Text(stringResource(R.string.add_loading), color = HudColors.TextDim, fontSize = 13.sp)
                 if (state.rejected > 0) {
                     Text(pluralStringResource(R.plurals.add_rejected, state.rejected, state.rejected), color = HudColors.Warning, fontSize = 13.sp)

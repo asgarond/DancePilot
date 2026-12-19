@@ -33,6 +33,7 @@ import de.dancepilot.ui.DancePilotTheme
 import de.dancepilot.ui.HudBackground
 import de.dancepilot.ui.LibraryViewModel
 import de.dancepilot.ui.MainScreen
+import de.dancepilot.ui.OrganizeDialog
 import de.dancepilot.ui.PlayerViewModel
 import de.dancepilot.ui.ReassignScreen
 import de.dancepilot.ui.ReassignViewModel
@@ -136,6 +137,7 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                     TransferDialogs(transfer)
+                    OrganizeDialog(settings, onMoved = player::refreshTrack)
                 }
             }
         }

@@ -3,7 +3,7 @@
 Offline Android music player for dance evenings: titles sorted by dance, random favourites per dance, stored dance
 orders and playlists, live tempo change without pitch change, and a stereo waveform. The app's language is German.
 
-Status 2026-12-19, version 0.2.0 (debug builds only so far).
+Status 2026-12-19, version 0.3.0 (debug builds only so far).
 
 ## Build and install
 
@@ -41,7 +41,12 @@ The app has no internet permission.
 1. Settings (gear, top right) → "Musikordner auswählen" → pick the folder with the music.
 2. The app reads all files. A title belongs to a dance through its **genre tag** (e.g. "Slow Waltz", "Wiener Walzer",
    "Cha Cha"); titles without a recognised dance are counted but not listed. See [docs/BPM_UND_TAGS.md](docs/BPM_UND_TAGS.md).
-3. Long press a dance tile to see all its titles; set favourites with the star. Only favourites are drawn at random.
+   Without a dance in the tag, the start of the file name counts ("Rumba - Title - Artist.mp3", also "RBA - ..."), then
+   the name of the folder.
+3. After choosing the folder the app offers to tidy it: missing dance folders are created, recognised titles move into
+   the folder of their dance, are renamed to "Dance - Title - Artist" and get the dance as genre tag. Nothing changes
+   without a confirmation.
+4. Long press a dance tile to see all its titles; set favourites with the star. Only favourites are drawn at random.
 
 ## Using the app
 

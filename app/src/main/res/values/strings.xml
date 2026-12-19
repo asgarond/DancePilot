@@ -10,7 +10,7 @@
     <string name="music_folder_label">Musikordner</string>
     <string name="choose_music_folder">Musikordner auswählen</string>
     <string name="setup_missing_folder">Noch kein Musikordner ausgewählt.</string>
-    <string name="no_tracks_for_dance">Keine Titel mit dieser Tanzart im Genre-Tag gefunden.</string>
+    <string name="no_tracks_for_dance">Keine Titel mit dieser Tanzart gefunden.</string>
     <string name="favorite_add">Als Favorit markieren</string>
     <string name="favorite_remove">Favorit entfernen</string>
     <string name="tile_count">%1$d Titel</string>
@@ -18,7 +18,7 @@
     <string name="folder_access_read_only">Nur Lesezugriff. Tags können nicht in die Dateien geschrieben werden.</string>
     <string name="folder_access_lost">Zugriff verloren. Bitte den Ordner neu auswählen.</string>
     <string name="folder_permission_failed">Der Zugriff auf den Ordner konnte nicht gespeichert werden. Bitte erneut auswählen.</string>
-    <string name="folder_hint">Wähle den obersten Ordner deiner Musik, zum Beispiel „Music“. Alle Unterordner werden automatisch mit durchsucht; die Musikdateien müssen nicht im gewählten Ordner selbst liegen. Der ganze Speicher lässt sich unter Android nicht auswählen.</string>
+    <string name="folder_hint">Wähle den obersten Ordner deiner Musik, zum Beispiel „Music“. Alle Unterordner werden automatisch mit durchsucht; die Musikdateien müssen nicht im gewählten Ordner selbst liegen. Die Tanzart steht im Genre-Tag, am Anfang des Dateinamens („Rumba - Titel - Interpret“) oder im Namen des Ordners. Der ganze Speicher lässt sich unter Android nicht auswählen.</string>
     <string name="rescan_folder">Ordner neu prüfen</string>
     <!-- Counts with singular and plural ("1 Datei", "2 Dateien"). -->
     <plurals name="music_files">
@@ -32,13 +32,21 @@
     <string name="scan_running">Suche läuft: %1$s in %2$s bisher.</string>
     <string name="scan_done">%1$s in %2$s gefunden (alle Unterordner eingeschlossen).</string>
     <string name="scan_none">Keine Musikdateien in %1$s gefunden. Wähle einen übergeordneten Ordner.</string>
-    <plurals name="scan_with_dance">
+    <plurals name="scan_by_tag">
         <item quantity="one">%1$d Datei mit Tanzart im Genre-Tag.</item>
         <item quantity="other">%1$d Dateien mit Tanzart im Genre-Tag.</item>
     </plurals>
+    <plurals name="scan_by_file_name">
+        <item quantity="one">%1$d Datei am Dateinamen erkannt.</item>
+        <item quantity="other">%1$d Dateien am Dateinamen erkannt.</item>
+    </plurals>
+    <plurals name="scan_by_folder">
+        <item quantity="one">%1$d Datei am Ordnernamen erkannt.</item>
+        <item quantity="other">%1$d Dateien am Ordnernamen erkannt.</item>
+    </plurals>
     <plurals name="scan_without_dance">
-        <item quantity="one">%1$d Datei ohne erkannte Tanzart im Tag. Sie wird in den Listen ignoriert.</item>
-        <item quantity="other">%1$d Dateien ohne erkannte Tanzart im Tag. Sie werden in den Listen ignoriert.</item>
+        <item quantity="one">%1$d Datei ohne erkannte Tanzart. Sie wird in den Listen ignoriert.</item>
+        <item quantity="other">%1$d Dateien ohne erkannte Tanzart. Sie werden in den Listen ignoriert.</item>
     </plurals>
     <plurals name="scan_tag_errors">
         <item quantity="one">%1$d Datei konnte nicht gelesen werden.</item>
@@ -103,6 +111,32 @@
     <string name="keep_screen_on">Bildschirm anlassen</string>
     <string name="announce">Ansage</string>
     <string name="add_titles">Titel hinzufügen</string>
+    <string name="about_section">Über DancePilot</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_developer">Entwickler: André West</string>
+    <string name="organize_title">Musikordner einsortieren?</string>
+    <plurals name="organize_folders">
+        <item quantity="one">%1$d Tanzordner fehlt und wird angelegt: %2$s.</item>
+        <item quantity="other">%1$d Tanzordner fehlen und werden angelegt: %2$s.</item>
+    </plurals>
+    <plurals name="organize_files">
+        <item quantity="one">%1$d erkannter Titel wird in den Ordner seiner Tanzart verschoben, in „Tanzart - Titel - Interpret“ umbenannt und bekommt die Tanzart als Genre-Tag.</item>
+        <item quantity="other">%1$d erkannte Titel werden in den Ordner ihrer Tanzart verschoben, in „Tanzart - Titel - Interpret“ umbenannt und bekommen die Tanzart als Genre-Tag.</item>
+    </plurals>
+    <string name="organize_note">Die Musikdateien selbst werden dabei geändert. Titel ohne erkannte Tanzart bleiben, wo sie sind.</string>
+    <string name="organize_do">Einsortieren</string>
+    <string name="organize_not_now">Nicht jetzt</string>
+    <string name="organize_running">Titel werden einsortiert: %1$d von %2$d.</string>
+    <plurals name="organize_done">
+        <item quantity="one">%1$d Titel einsortiert.</item>
+        <item quantity="other">%1$d Titel einsortiert.</item>
+    </plurals>
+    <plurals name="organize_failed_files">
+        <item quantity="one">%1$d Datei konnte nicht einsortiert werden und blieb unverändert.</item>
+        <item quantity="other">%1$d Dateien konnten nicht einsortiert werden und blieben unverändert.</item>
+    </plurals>
+    <string name="organize_failed">Das Einsortieren hat nicht geklappt. Prüfe, ob genug Speicher frei ist, und wähle den Ordner neu aus.</string>
+    <string name="add_all">Erkannte speichern (%1$d)</string>
     <string name="add_empty">Wähle eine oder mehrere Dateien (MP3, OGG, FLAC, WAV, M4A).</string>
     <string name="add_hint">Antippen zum Anhören, dann rechts den Tanz wählen.</string>
     <string name="add_loading">Dateien werden übernommen …</string>

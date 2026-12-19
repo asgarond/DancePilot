@@ -10,14 +10,23 @@ data class FileEntry(
     val name: String,
     val sizeBytes: Long,
     val modifiedMs: Long,
+    /** Names of the folders above the file up to the chosen one, the nearest first. */
+    val folders: List<String>,
+    /** Document id of the folder the file lies in. */
+    val folderId: String,
 )
 
-/** What walking the tree found. [otherAudioCount] counts audio in formats the app does not support (opus, wma, ...). */
+/** One folder of the tree; [depth] 0 and no [parentId] is the chosen one. [fileCount] counts the music files directly in it. */
+data class FolderEntry(val id: String, val name: String, val parentId: String?, val depth: Int, val fileCount: Int)
+
+/** What walking the tree found. The chosen folder comes first in [folders]. [otherAudioCount] counts audio in formats the app does not support (opus, wma, ...). */
 data class TreeContent(
     val files: List<FileEntry>,
-    val folderCount: Int,
+    val folders: List<FolderEntry>,
     val otherAudioCount: Int,
-)
+) {
+    val folderCount get() = folders.size
+}
 
 /**
  * Walks the chosen tree URI and all sub folders (specification 3.1) through the Storage Access Framework.
@@ -49,14 +58,16 @@ object MusicScanner {
     /** Blocking; call from a background dispatcher. [onProgress] gets the running counts. */
     fun walk(context: Context, treeUri: Uri, onProgress: (files: Int, folders: Int) -> Unit = { _, _ -> }): TreeContent {
         val resolver = context.contentResolver
-        val pending = ArrayDeque<String>()
-        pending.addLast(DocumentsContract.getTreeDocumentId(treeUri))
+        // Folder id with the names from this folder up to the chosen one.
+        val pending = ArrayDeque<Triple<String, String?, List<String>>>()
+        val rootId = DocumentsContract.getTreeDocumentId(treeUri)
+        pending.addLast(Triple(rootId, null, listOf(rootId.substringAfterLast(':').substringAfterLast('/'))))
         val files = ArrayList<FileEntry>()
         var other = 0
-        var folders = 0
+        val folders = ArrayList<FolderEntry>()
         while (pending.isNotEmpty()) {
-            val dirId = pending.removeLast()
-            folders++
+            val (dirId, parentId, path) = pending.removeLast()
+            val before = files.size
             val children = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, dirId)
             resolver.query(children, projection, null, null, null)?.use { c ->
                 while (c.moveToNext()) {
@@ -64,7 +75,7 @@ object MusicScanner {
                     val name = c.getString(1) ?: continue
                     val mime = c.getString(2)
                     if (mime == DocumentsContract.Document.MIME_TYPE_DIR) {
-                        pending.addLast(id)
+                        pending.addLast(Triple(id, dirId, listOf(name) + path))
                     } else if (isSupported(name)) {
                         files.add(
                             FileEntry(
@@ -72,6 +83,8 @@ object MusicScanner {
                                 name = name,
                                 sizeBytes = if (c.isNull(3)) 0L else c.getLong(3),
                                 modifiedMs = if (c.isNull(4)) 0L else c.getLong(4),
+                                folders = path,
+                                folderId = dirId,
                             ),
                         )
                     } else if (isOtherAudio(name)) {
@@ -79,7 +92,8 @@ object MusicScanner {
                     }
                 }
             }
-            onProgress(files.size, folders)
+            folders.add(FolderEntry(dirId, path.first(), parentId, path.size - 1, files.size - before))
+            onProgress(files.size, folders.size)
         }
         return TreeContent(files, folders, other)
     }
